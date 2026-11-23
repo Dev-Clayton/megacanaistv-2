@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
 import { normalizeChannels, normalizeEpg, normalizeEvents } from "./normalize";
 
-const BASE = "https://embedtv.lat/api";
+const BASE = "https://embedtv.my/api";
 
 // Cache em memória do servidor: evita consultar a API externa em toda navegação.
 // Quando expira, devolve o último valor disponível enquanto atualiza em segundo plano.

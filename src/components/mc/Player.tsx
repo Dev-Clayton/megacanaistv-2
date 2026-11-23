@@ -15,12 +15,12 @@ type LegacyFullscreenDocument = Document & {
 
 const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-secondary px-3 text-sm font-semibold transition hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring";
 
-// Troca somente o subdomínio de embedtv.cc; mantém protocolo, caminho, query e fragmento.
+// Troca somente o subdomínio de embedtv.my; mantém protocolo, caminho, query e fragmento.
 function rotateEmbedTvSubdomain(src?: string): string | undefined {
   if (!src) return src;
   try {
     const url = new URL(src);
-    const suffix = ".embedtv.cc";
+    const suffix = ".embedtv.my";
     if (!url.hostname.toLowerCase().endsWith(suffix)) return src;
     const token = Math.random().toString(36).slice(2, 12);
     url.hostname = `${token}${suffix}`;
