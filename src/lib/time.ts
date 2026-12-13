@@ -42,7 +42,8 @@ export function programWindow(programs: Program[], now: number, count = 8) {
 
 export type EventStatus = "live" | "upcoming" | "ended" | "unknown";
 
-export function eventStatus(e: Pick<SportEvent, "start" | "end">, now: number): EventStatus {
+export function eventStatus(e: Pick<SportEvent, "start" | "end" | "status">, now: number): EventStatus {
+  if (e.status) return e.status;
   if (!e.start) return "unknown";
   const start = Date.parse(e.start);
   if (Number.isNaN(start)) return "unknown";

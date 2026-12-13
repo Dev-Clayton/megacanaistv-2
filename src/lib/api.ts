@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
-import { normalizeChannels, normalizeEpg, normalizeEvents } from "./normalize";
+import { normalizeChannels, normalizeEpg, normalizeEvents, normalizeSportsOption2 } from "./normalize";
 
 const BASE = "https://embedtv.my/api";
 
@@ -67,6 +67,17 @@ export const fetchEvents = createServerFn({ method: "GET" }).handler(async () =>
 export const fetchEpg = createServerFn({ method: "GET" }).handler(async () =>
   cached("epg", 10 * 60 * 1000, async () => normalizeEpg(await getJson([`${BASE}/epg_all`]))),
 );
+
+export const fetchSportsOption2 = createServerFn({ method: "GET" }).handler(async () =>
+  cached("sports-option2", 60 * 1000, async () => normalizeSportsOption2(await getJson(["https://api.reidoscanais.love/sports/"]))),
+);
+
+export const sportsOption2Query = queryOptions({
+  queryKey: ["sports-option2"],
+  queryFn: () => fetchSportsOption2(),
+  staleTime: 60 * 1000,
+  refetchInterval: 60 * 1000,
+});
 
 // Shared server implementation: HTTP handlers must not call server-function RPC stubs.
 export async function loadRecommendationSchedule() {

@@ -115,10 +115,11 @@ function TeamBadge({ team }: { team: SportEvent["home"] }) {
 export function EventCard({ event, now, className }: { event: SportEvent; now: number; className?: string }) {
   return (
     <Link
-      to="/esportes/$slug"
+      to={event.source === "option2" ? "/esportes2/$slug" : "/esportes/$slug"}
       params={{ slug: event.slug }}
       className={cn("block rounded-xl border bg-card p-4 shadow-card outline-none transition duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-glow focus-visible:ring-2 focus-visible:ring-ring", className)}
     >
+      {event.poster && <SafeImg src={event.poster} alt={event.title} className="mb-3 aspect-video w-full rounded-lg object-cover" />}
       <div className="mb-3 flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
           <SafeImg src={event.league.image} alt="" className="size-4 object-contain" fallback={null} />

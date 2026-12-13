@@ -23,6 +23,10 @@ export type SportEvent = {
   start?: string | undefined;
   end?: string | undefined;
   players: string[];
+  source?: "option2";
+  poster?: string | undefined;
+  playerLabels?: string[];
+  status?: "live" | "upcoming" | "ended";
 };
 
 export type Program = { title: string; desc?: string | undefined; start: string };

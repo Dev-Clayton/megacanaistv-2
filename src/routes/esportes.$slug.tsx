@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, EventCard, SafeImg, StatusBadge } from "@/compo
 import { eventStatus, formatDay, formatTime } from "@/lib/time";
 import { useNow } from "@/hooks/use-now";
 import { cn } from "@/lib/utils";
+import { SportsSources } from "@/components/mc/SportsSources";
 
 export const Route = createFileRoute("/esportes/$slug")({
   loader: async ({ context, params }) => {
@@ -51,6 +52,7 @@ function EventPage() {
 
   return (
     <div className="space-y-10 px-4 py-6 md:px-10">
+      <SportsSources />
       <Link to="/esportes" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-secondary px-4 text-sm font-semibold hover:bg-accent">
         <ArrowLeft className="size-4" /> Agenda
       </Link>
