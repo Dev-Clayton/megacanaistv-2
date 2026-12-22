@@ -45,7 +45,7 @@ export function Player({ src, title, onPrev, onNext, mode = "live" }: Props) {
   }, [src]);
 
   const unlock = () => {
-    window.open("https://uplcm.com/4/12057467", "_blank", "noopener,noreferrer");
+    window.open("https://uplcm.com/4/12548767", "_blank", "noopener,noreferrer");
     setUnlocked(true);
   };
 
