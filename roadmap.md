@@ -3,3 +3,5 @@
 - [x] Verify real recommendations, schedule filtering tests, and navigation to a recommended channel.
 - [x] Add a separate second sports catalog with the supplied API, preserving the current sports option and player access.
 - [x] Verify second-option listings, event navigation, transmission switching and tests.
+- [ ] Correct recommendation knowledge source and verify catalog grounding, source display and credit-denial handling.
+- [ ] Live AI generation awaits owner credit recovery; do not clear or retry the persisted denial automatically.

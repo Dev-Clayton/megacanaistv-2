@@ -13,12 +13,13 @@ export function Recommendations() {
   const [error, setError] = useState("");
   const [summary, setSummary] = useState("");
   const [items, setItems] = useState<Recommendation[]>([]);
+  const [source, setSource] = useState("");
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
 
   async function recommend() {
     const controller = new AbortController(); abort.current = controller;
-    setBusy(true); setError(""); setSummary(""); setItems([]); setStatus("Consultando a programação…");
+    setBusy(true); setError(""); setSummary(""); setItems([]); setSource(""); setStatus("Consultando nossos canais e programação…");
     try {
       const response = await fetch("/api/recommendations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ description }), signal: controller.signal });
       if (!response.ok) { const body = await response.json(); throw new Error(body.message ?? "Não foi possível consultar a IA."); }
@@ -32,7 +33,7 @@ export function Recommendations() {
           const event = JSON.parse(line);
           if (event.type === "status") setStatus(event.message);
           if (event.type === "error") throw new Error(event.message);
-          if (event.type === "result") { setSummary(event.summary); setItems(event.recommendations); }
+          if (event.type === "result") { setSummary(event.summary); setItems(event.recommendations); setSource(`Fonte: catálogo de canais${event.scheduleAvailable ? " e programação" : " (programação indisponível)"} · Consulta às ${formatTime(event.checkedAt)}`); }
         }
         if (chunk.done) break;
       }
@@ -45,6 +46,7 @@ export function Recommendations() {
   return <section id="para-voce" aria-labelledby="recommendations-title" className="scroll-mt-32 border-y bg-secondary/20 px-4 py-8 md:px-10">
     <div className="max-w-3xl space-y-4">
       <div className="flex items-center gap-3"><WandSparkles className="size-6 shrink-0 text-primary" /><h2 id="recommendations-title" className="text-2xl font-extrabold">O que você quer assistir?</h2><span className="text-xs font-bold text-primary">IA</span></div>
+      <p className="text-sm leading-relaxed text-muted-foreground">A IA consulta nosso catálogo, as categorias dos canais e a programação disponível. Não pesquisa fora do app nem inventa programas ou horários.</p>
       <form onSubmit={(e) => { e.preventDefault(); if (!busy) void recommend(); }} className="space-y-3">
         <label htmlFor="watch-description" className="sr-only">Descreva o que quer assistir</label>
         <textarea id="watch-description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} minLength={3} required rows={2} placeholder="Quero um filme de ação, notícias ou algo para assistir com a família…" className="w-full resize-y rounded-lg border border-input bg-card p-4 text-base outline-none focus:ring-2 focus:ring-ring" />
@@ -56,6 +58,8 @@ export function Recommendations() {
       </form>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {summary && <p role="status" className="text-sm leading-relaxed text-muted-foreground">{summary}</p>}
+      {source && <p className="text-xs text-muted-foreground">{source}</p>}
+      {error && <Button asChild variant="outline"><Link to="/canais">Ver catálogo de canais</Link></Button>}
     </div>
     {items.length > 0 && <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{items.map((item) => <article key={item.candidateId} className="flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-4">
       <div className="flex min-w-0 items-center gap-3"><SafeImg src={item.image ?? undefined} alt="" className="size-12 shrink-0 object-contain" /><div className="min-w-0"><p className="text-xs font-bold text-primary">{item.channelName}</p><h3 className="break-words font-bold">{item.title}</h3></div></div>

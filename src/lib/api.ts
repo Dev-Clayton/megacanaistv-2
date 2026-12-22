@@ -4,24 +4,19 @@ import { normalizeChannels, normalizeEpg, normalizeEvents, normalizeSportsOption
 
 const BASE = "https://embedtv.my/api";
 
-// Cache em memória do servidor: evita consultar a API externa em toda navegação.
-// Quando expira, devolve o último valor disponível enquanto atualiza em segundo plano.
-type CacheEntry = { value?: unknown; expiresAt: number; pending?: Promise<unknown> };
+// Only completed public catalog values are shared; never share request promises.
+type CacheEntry = { value: unknown; expiresAt: number };
 const responseCache = new Map<string, CacheEntry>();
 
 async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
   const now = Date.now();
   const entry = responseCache.get(key) as CacheEntry | undefined;
   if (entry?.value !== undefined && entry.expiresAt > now) return entry.value as T;
-  if (entry?.pending) {
-    if (entry.value !== undefined) return entry.value as T;
-    return entry.pending as Promise<T>;
-  }
-
-  const pending = load().then((value) => {
+  try {
+    const value = await load();
     responseCache.set(key, { value, expiresAt: Date.now() + ttlMs });
     return value;
-  }).catch((error) => {
+  } catch (error) {
     // Se a API falhar, conserva o último resultado para evitar derrubar o catálogo.
     if (entry?.value !== undefined) {
       responseCache.set(key, { value: entry.value, expiresAt: Date.now() + Math.min(ttlMs, 30_000) });
@@ -29,14 +24,7 @@ async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Pr
     }
     responseCache.delete(key);
     throw error;
-  });
-
-  responseCache.set(key, { value: entry?.value, expiresAt: entry?.expiresAt ?? 0, pending });
-  if (entry?.value !== undefined) {
-    void pending.catch(() => undefined);
-    return entry.value as T;
   }
-  return pending;
 }
 
 async function getJson(urls: string[]): Promise<unknown> {
@@ -83,9 +71,9 @@ export const sportsOption2Query = queryOptions({
 export async function loadRecommendationSchedule() {
   const [channels, epg] = await Promise.all([
     cached("channels", 5 * 60 * 1000, async () => normalizeChannels(await getJson([`${BASE}/getcanais.json`, `${BASE}/channels`]))),
-    cached("epg", 10 * 60 * 1000, async () => normalizeEpg(await getJson([`${BASE}/epg_all`]))),
+    cached("epg", 10 * 60 * 1000, async () => normalizeEpg(await getJson([`${BASE}/epg_all`]))).catch(() => null),
   ]);
-  return { channels: channels.channels, epg };
+  return { channels: channels.channels, categories: channels.categories, epg: epg ?? {}, scheduleAvailable: epg !== null };
 }
 
 export const channelsQuery = queryOptions({
