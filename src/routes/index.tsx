@@ -7,6 +7,7 @@ import { eventStatus } from "@/lib/time";
 import { useNow } from "@/hooks/use-now";
 import { Recommendations } from "@/components/mc/Recommendations";
 import type { ChannelsData } from "@/lib/types";
+import { selectHomeHighlights } from "@/lib/highlights";
 
 function homeImageMetadata(catalog: ChannelsData | undefined) {
   const hero = catalog?.channels.find((c) => c.preview) ?? catalog?.channels[0];
@@ -35,9 +36,8 @@ function Home() {
   const { data } = useSuspenseQuery(channelsQuery);
   const events = useQuery(eventsQuery);
   const now = useNow();
-  const withPreview = data.channels.filter((c) => c.preview);
-  const hero = withPreview[0] ?? data.channels[0];
-  const featured = (withPreview.length >= 6 ? withPreview : data.channels).slice(0, 14);
+  const highlightSeed = now ? new Date(now).toISOString().slice(0, 13) : "home";
+  const { hero, featured } = selectHomeHighlights(data.channels, highlightSeed);
   const live = (events.data ?? []).filter((e) => now && eventStatus(e, now) !== "ended").slice(0, 12);
 
   return (
