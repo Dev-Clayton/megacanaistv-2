@@ -83,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Mega Canais TV" },
       { name: "description", content: "Canais ao vivo, esportes e programação na Mega Canais TV." },
-      { name: "monetag", content: "8a87ef9afa652df27d5a1246553a76d9" },
+      { name: "monetag", content: "094c0510fd44f374fd1785e4db09f7d8" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
