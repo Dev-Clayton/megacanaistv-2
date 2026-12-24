@@ -63,52 +63,51 @@ const BUGOUMODS_CATEGORIES = [
 ] as const;
 
 async function loadAllChannels() {
-  const base = normalizeChannels(await getJson([`${BASE}/getcanais.json`, `${BASE}/channels`]));
+  // Dispara todas as fontes ao mesmo tempo: o tempo total deixa de somar
+  // a espera da API base + Globo + três categorias 24h.
+  const [baseResult, regionalResult, ...categoryResults] = await Promise.all([
+    getJson([`${BASE}/getcanais.json`, `${BASE}/channels`]),
+    getJson(["https://embed.bugoumods.com/?api=1&t=live&c=491,492"])
+      .then((raw) => ({ ok: true as const, channels: normalizeGloboRegionais(raw) }))
+      .catch((error) => {
+        console.warn("[Mega Canais] API Globo Regionais indisponível:", error);
+        return { ok: false as const, channels: [] };
+      }),
+    ...BUGOUMODS_CATEGORIES.map(async (category) => {
+      try {
+        const endpoint = new URL("https://embed.bugoumods.com/index.php");
+        endpoint.searchParams.set("ajax", "1");
+        endpoint.searchParams.set("type", "live_streams");
+        endpoint.searchParams.set("cat", String(category.id));
+        endpoint.searchParams.set("_t", String(Date.now()));
+        const raw = await getJson([endpoint.toString()]);
+        return { category, channels: normalizeGloboRegionais(raw, category.id, `bugoumods-${category.id}`) };
+      } catch (error) {
+        console.warn(`[Mega Canais] API ${category.name} indisponível:`, error);
+        return { category, channels: [] };
+      }
+    }),
+  ]);
+
+  const base = normalizeChannels(baseResult);
   const categories = [...base.categories];
   const channels = [...base.channels];
   const existingIds = new Set(channels.map((channel) => channel.id));
 
-  // Mantém a integração Globo Regionais existente.
-  try {
-    const regional = normalizeGloboRegionais(await getJson([
-      "https://embed.bugoumods.com/?api=1&t=live&c=491,492",
-    ]));
-    if (regional.length) {
-      for (let i = categories.length - 1; i >= 0; i--) {
-        if (categories[i]?.id === GLOBO_REGIONAIS_CATEGORY_ID) categories.splice(i, 1);
-      }
-      categories.push({ id: GLOBO_REGIONAIS_CATEGORY_ID, name: "Globo Regionais" });
-      for (const channel of regional) {
-        if (!existingIds.has(channel.id)) {
-          channels.push(channel);
-          existingIds.add(channel.id);
-        }
-      }
+  if (regionalResult.ok && regionalResult.channels.length) {
+    for (let i = categories.length - 1; i >= 0; i--) {
+      if (categories[i]?.id === GLOBO_REGIONAIS_CATEGORY_ID) categories.splice(i, 1);
     }
-  } catch (error) {
-    console.warn("[Mega Canais] API Globo Regionais indisponível:", error);
+    categories.push({ id: GLOBO_REGIONAIS_CATEGORY_ID, name: "Globo Regionais" });
+    for (const channel of regionalResult.channels) {
+      if (existingIds.has(channel.id)) continue;
+      channels.push(channel);
+      existingIds.add(channel.id);
+    }
   }
 
-  // Cada categoria 24h é consultada de forma independente para que a falha
-  // de um endpoint não impeça a exibição das outras categorias nem do catálogo base.
-  const results = await Promise.all(BUGOUMODS_CATEGORIES.map(async (category) => {
-    try {
-      const endpoint = new URL("https://embed.bugoumods.com/index.php");
-      endpoint.searchParams.set("ajax", "1");
-      endpoint.searchParams.set("type", "live_streams");
-      endpoint.searchParams.set("cat", String(category.id));
-      endpoint.searchParams.set("_t", String(Date.now()));
-      const raw = await getJson([endpoint.toString()]);
-      const normalized = normalizeGloboRegionais(raw, category.id, `bugoumods-${category.id}`);
-      return { category, channels: normalized };
-    } catch (error) {
-      console.warn(`[Mega Canais] API ${category.name} indisponível:`, error);
-      return { category, channels: [] };
-    }
-  }));
-
-  for (const { category, channels: categoryChannels } of results) {
-    // Mantém as três categorias visíveis mesmo quando uma API estiver temporariamente indisponível.
+  for (const result of categoryResults) {
+    const { category, channels: categoryChannels } = result;
     if (!categories.some((item) => item.id === category.id)) {
       categories.push({ id: category.id, name: category.name });
     }
