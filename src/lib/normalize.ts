@@ -117,26 +117,67 @@ function safeHttpsUrl(value: unknown): string | undefined {
  * V3D com os dados de cada canal (sem IDs, nomes ou imagens fixos de exemplos).
  */
 export function normalizeGloboRegionais(raw: unknown): Channel[] {
-  const records = Array.isArray(raw)
-    ? raw
-    : isObj(raw) && Array.isArray(raw.channels)
-      ? raw.channels
-      : isObj(raw) && Array.isArray(raw.data)
-        ? raw.data
-        : isObj(raw) && raw.id !== undefined
-          ? [raw]
-          : [];
+  // A API pode devolver uma lista simples, um envelope (data/channels) ou
+  // grupos nomeados como "GLOBO CAPITAL": [...], "GLOBO INTERIOR": [...].
+  // Percorremos somente estruturas de catálogo e nunca tratamos metadados
+  // arbitrários como canais.
+  const records: Record<string, unknown>[] = [];
+  const visited = new Set<object>();
+  const wrapperKeys = new Set([
+    "channels", "channel", "canais", "canal", "data", "result", "results",
+    "items", "list", "lista", "categorias", "categories", "groups", "grupos",
+  ]);
+
+  const isChannelRecord = (value: unknown): value is Record<string, unknown> => {
+    if (!isObj(value)) return false;
+    const id = value.id ?? value.channel_id ?? value.channelId;
+    const name = value.nome ?? value.name ?? value.title ?? value.titulo;
+    return id !== undefined && id !== null && String(id).trim() !== "" &&
+      typeof name === "string" && name.trim() !== "";
+  };
+
+  const visit = (value: unknown): void => {
+    if (Array.isArray(value)) {
+      for (const entry of value) visit(entry);
+      return;
+    }
+    if (!isObj(value) || visited.has(value)) return;
+    visited.add(value);
+
+    if (isChannelRecord(value)) {
+      records.push(value);
+      return;
+    }
+
+    // Envelopes e grupos explícitos da API.
+    for (const [key, child] of Object.entries(value)) {
+      const normalizedKey = key.toLowerCase();
+      if (wrapperKeys.has(normalizedKey) || Array.isArray(child)) {
+        visit(child);
+      } else if (isObj(child) && (
+        wrapperKeys.has(normalizedKey) ||
+        /^(globo|regional|capital|interior|sul|norte|nordeste|sudeste|centro.?oeste)/i.test(key)
+      )) {
+        visit(child);
+      }
+    }
+  };
+
+  visit(raw);
 
   const channels: Channel[] = [];
   const seen = new Set<string>();
 
   for (const item of records) {
-    if (!isObj(item)) continue;
-    const id = str(String(item.id ?? ""));
-    const name = str(item.nome);
-    const image = safeHttpsUrl(item.capa);
-    const providerLink = safeHttpsUrl(item.link);
-    if (!id || !name || seen.has(id)) continue;
+    const rawId = item.id ?? item.channel_id ?? item.channelId;
+    const id = str(String(rawId ?? ""));
+    const name = str(item.nome) ?? str(item.name) ?? str(item.title) ?? str(item.titulo);
+    const image = safeHttpsUrl(item.capa ?? item.image ?? item.logo ?? item.thumbnail);
+    const providerLink = safeHttpsUrl(item.link ?? item.url ?? item.stream_url ?? item.streamUrl);
+    if (!id || !name) continue;
+
+    // IDs podem se repetir entre grupos; a primeira ocorrência é mantida.
+    if (seen.has(id)) continue;
     seen.add(id);
 
     const player = new URL("https://v3d.bugoumods.com/");
