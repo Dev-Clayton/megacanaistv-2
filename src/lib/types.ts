@@ -2,6 +2,7 @@ export type Category = { id: number; name: string };
 
 export type Channel = {
   id: string;
+  streamId?: string | undefined;
   name: string;
   image?: string | undefined;
   preview?: string | undefined;
