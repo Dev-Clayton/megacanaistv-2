@@ -121,6 +121,7 @@ async function loadAllChannels() {
     if (existingIds.has(id)) continue;
     channels.push({
       id,
+      streamId: String(item.stream_id),
       name: item.name,
       image: item.stream_icon || undefined,
       preview: item.stream_icon || undefined,
