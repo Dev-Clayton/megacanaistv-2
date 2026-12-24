@@ -71,7 +71,7 @@ function Channels() {
       </div>
       {list.length ? (
         <>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
+          <div className="mc-channel-grid grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {list.map((c) => <ChannelCard key={c.id} channel={c} />)}
           </div>
           {pageCount > 1 && (
