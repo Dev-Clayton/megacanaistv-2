@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Cast, ChevronLeft, ChevronRight, Maximize, Minimize, PlayCircle, RotateCw, TvMinimal, Unlock, X } from "lucide-react";
+import { Cast, ChevronLeft, ChevronRight, Maximize, Minimize, PlayCircle, RotateCw, TvMinimal, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type Props = { src?: string | undefined; title: string; onPrev?: () => void; onNext?: () => void; mode?: "live" | "on-demand" };
+type Props = { src?: string | undefined; title: string; onPrev?: () => void; onNext?: () => void; mode?: "live" | "on-demand"; sandboxPopups?: boolean };
 
 type LegacyFullscreenElement = HTMLElement & {
   webkitRequestFullscreen?: () => Promise<void> | void;
@@ -30,24 +30,17 @@ function rotateEmbedTvSubdomain(src?: string): string | undefined {
   }
 }
 
-export function Player({ src, title, onPrev, onNext, mode = "live" }: Props) {
+export function Player({ src, title, onPrev, onNext, mode = "live", sandboxPopups = false }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const [nonce, setNonce] = useState(0);
   const [fs, setFs] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [unlocked, setUnlocked] = useState(false);
   const [showCastHelp, setShowCastHelp] = useState(false);
   const playerSrc = rotateEmbedTvSubdomain(src);
 
   useEffect(() => {
-    setUnlocked(false);
     setShowCastHelp(false);
   }, [src]);
-
-  const unlock = () => {
-    window.open("https://uplcm.com/4/12057467", "_blank", "noopener,noreferrer");
-    setUnlocked(true);
-  };
 
   useEffect(() => {
     const legacyDoc = document as LegacyFullscreenDocument;
@@ -106,24 +99,14 @@ export function Player({ src, title, onPrev, onNext, mode = "live" }: Props) {
   return (
     <div ref={wrap} className={cn("flex flex-col bg-scrim", expanded && "fixed inset-0 z-50", !big && "overflow-hidden rounded-xl shadow-card")}>
       <div className={cn("relative w-full bg-scrim", big ? "flex-1" : "aspect-video")}>
-        {src && !unlocked ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-scrim p-6 text-center">
-            <TvMinimal className="size-12 text-primary" />
-            <p className="text-lg font-bold">{mode === "live" ? `Assista ${title} ao vivo` : `Assista ${title}`}</p>
-            <p className="max-w-sm text-sm text-muted-foreground">
-              Para liberar o player, clique no botão abaixo. Um link será aberto em uma nova aba e o conteúdo será liberado aqui.
-            </p>
-            <button onClick={unlock} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-8 py-3 font-bold text-primary-foreground shadow-glow transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-ring">
-              <Unlock className="size-5" /> Liberar acesso
-            </button>
-          </div>
-        ) : src ? (
+        {src ? (
           <iframe
             key={`${src}-${nonce}`}
             src={playerSrc}
             title={`Player: ${title}`}
             className="absolute inset-0 size-full border-0"
             allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+            sandbox={sandboxPopups ? "allow-scripts allow-same-origin allow-forms allow-presentation" : undefined}
             allowFullScreen
             referrerPolicy="no-referrer"
           />
