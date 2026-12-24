@@ -154,8 +154,14 @@ export function normalizeGloboRegionais(raw: unknown, categoryId = GLOBO_REGIONA
     const rawId = item.id ?? item.channel_id ?? item.channelId;
     const id = str(String(rawId ?? ""));
     const name = str(item.nome) ?? str(item.name) ?? str(item.title) ?? str(item.titulo);
-    const image = safeHttpsUrl(item.capa ?? item.image ?? item.logo ?? item.thumbnail);
-    const apiPlaybackUrl = safeHttpsUrl(item.link ?? item.url ?? item.stream_url ?? item.streamUrl);
+    // Alguns provedores enviam a primeira chave vazia e a URL válida em outra.
+    // Testa cada campo separadamente para não descartar um player válido por causa de "".
+    const image = [item.capa, item.image, item.logo, item.thumbnail]
+      .map(safeHttpsUrl)
+      .find((value): value is string => Boolean(value));
+    const apiPlaybackUrl = [item.link, item.url, item.stream_url, item.streamUrl]
+      .map(safeHttpsUrl)
+      .find((value): value is string => Boolean(value));
     if (!id || !name || !apiPlaybackUrl || seen.has(id)) continue;
     seen.add(id);
     channels.push({
