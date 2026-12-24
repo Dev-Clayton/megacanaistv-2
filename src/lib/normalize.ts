@@ -8,7 +8,7 @@ export function normalizeChannels(raw: unknown): ChannelsData {
   const categories: Category[] = [];
   const seenCat = new Set<number>();
   const hiddenCategoryIds = new Set<number>();
-  const isHiddenCategory = (name: string) => /filmes?|s[eé]ries?|a\\s*fazenda(?:\\s*\\d+)?/i.test(name);
+  const isHiddenCategory = (name: string) => /filmes?|s[eé]ries?|a\s*fazenda(?:\\s*\\d+)?/i.test(name);
   for (const c of Array.isArray(raw.categories) ? raw.categories : []) {
     if (!isObj(c)) continue;
     const id = Number(c.id);
