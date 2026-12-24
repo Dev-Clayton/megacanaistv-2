@@ -38,6 +38,14 @@ export function Player({ src, title, onPrev, onNext, mode = "live", sandboxPopup
   const [unlocked, setUnlocked] = useState(false);
   const [showCastHelp, setShowCastHelp] = useState(false);
   const playerSrc = rotateEmbedTvSubdomain(src);
+  // Links servidos pela BugouMods sempre exigem clique de liberação,
+  // inclusive quando o iframe usa sandboxPopups.
+  const isBugouModsPlayer = (() => {
+    if (!src) return false;
+    try { return new URL(src).hostname.toLowerCase() === "embed.bugoumods.com" || new URL(src).hostname.toLowerCase().endsWith(".bugoumods.com"); }
+    catch { return false; }
+  })();
+  const requiresUnlock = !sandboxPopups || isBugouModsPlayer;
 
   useEffect(() => {
     setUnlocked(false);
@@ -105,7 +113,7 @@ export function Player({ src, title, onPrev, onNext, mode = "live", sandboxPopup
   return (
     <div ref={wrap} className={cn("flex flex-col bg-scrim", expanded && "fixed inset-0 z-50", !big && "overflow-hidden rounded-xl shadow-card")}>
       <div className={cn("relative w-full bg-scrim", big ? "flex-1" : "aspect-video")}>
-        {src && !sandboxPopups && !unlocked ? (
+        {src && requiresUnlock && !unlocked ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-scrim p-6 text-center">
             <TvMinimal className="size-12 text-primary" />
             <p className="text-lg font-bold">{mode === "live" ? `Assista ${title} ao vivo` : `Assista ${title}`}</p>
