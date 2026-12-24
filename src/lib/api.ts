@@ -1,22 +1,27 @@
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
-import { normalizeChannels, normalizeEpg, normalizeEvents, normalizeSportsOption2 } from "./normalize";
+import { GLOBO_REGIONAIS_CATEGORY_ID, normalizeChannels, normalizeEpg, normalizeEvents, normalizeGloboRegionais, normalizeSportsOption2 } from "./normalize";
 
 const BASE = "https://embedtv.my/api";
 
-// Only completed public catalog values are shared; never share request promises.
-type CacheEntry = { value: unknown; expiresAt: number };
+// Cache em memória do servidor: evita consultar a API externa em toda navegação.
+// Quando expira, devolve o último valor disponível enquanto atualiza em segundo plano.
+type CacheEntry = { value?: unknown; expiresAt: number; pending?: Promise<unknown> };
 const responseCache = new Map<string, CacheEntry>();
 
 async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
   const now = Date.now();
   const entry = responseCache.get(key) as CacheEntry | undefined;
   if (entry?.value !== undefined && entry.expiresAt > now) return entry.value as T;
-  try {
-    const value = await load();
+  if (entry?.pending) {
+    if (entry.value !== undefined) return entry.value as T;
+    return entry.pending as Promise<T>;
+  }
+
+  const pending = load().then((value) => {
     responseCache.set(key, { value, expiresAt: Date.now() + ttlMs });
     return value;
-  } catch (error) {
+  }).catch((error) => {
     // Se a API falhar, conserva o último resultado para evitar derrubar o catálogo.
     if (entry?.value !== undefined) {
       responseCache.set(key, { value: entry.value, expiresAt: Date.now() + Math.min(ttlMs, 30_000) });
@@ -24,7 +29,14 @@ async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Pr
     }
     responseCache.delete(key);
     throw error;
+  });
+
+  responseCache.set(key, { value: entry?.value, expiresAt: entry?.expiresAt ?? 0, pending });
+  if (entry?.value !== undefined) {
+    void pending.catch(() => undefined);
+    return entry.value as T;
   }
+  return pending;
 }
 
 async function getJson(urls: string[]): Promise<unknown> {
@@ -44,18 +56,33 @@ async function getJson(urls: string[]): Promise<unknown> {
   throw new Error(`Falha ao conectar à API (${String((lastErr as Error)?.message ?? lastErr)})`);
 }
 
-export const fetchChannels = createServerFn({ method: "GET" }).handler(async () =>
-  cached("channels", 5 * 60 * 1000, async () =>
-    normalizeChannels(await getJson([`${BASE}/getcanais.json`, `${BASE}/channels`])),
-  ),
-);
-export const fetchEvents = createServerFn({ method: "GET" }).handler(async () =>
-  cached("events", 60 * 1000, async () => normalizeEvents(await getJson([`${BASE}/events`]))),
-);
-export const fetchEpg = createServerFn({ method: "GET" }).handler(async () =>
-  cached("epg", 10 * 60 * 1000, async () => normalizeEpg(await getJson([`${BASE}/epg_all`]))),
-);
+async function loadAllChannels() {
+  const base = normalizeChannels(await getJson([`${BASE}/getcanais.json`, `${BASE}/channels`]));
+  // A fonte regional é opcional: sua indisponibilidade não derruba os canais existentes.
+  try {
+    const regional = normalizeGloboRegionais(await getJson([
+      "https://embed.bugoumods.com/?api=1&t=live&c=491,492",
+    ]));
+    if (regional.length) {
+      const categories = [
+        ...base.categories.filter((category) => category.id !== GLOBO_REGIONAIS_CATEGORY_ID),
+        { id: GLOBO_REGIONAIS_CATEGORY_ID, name: "Globo Regionais" },
+      ];
+      const existingIds = new Set(base.channels.map((channel) => channel.id));
+      return {
+        categories,
+        channels: [...base.channels, ...regional.filter((channel) => !existingIds.has(channel.id))],
+      };
+    }
+  } catch (error) {
+    console.warn("[Mega Canais] API Globo Regionais indisponível:", error);
+  }
+  return base;
+}
 
+export const fetchChannels = createServerFn({ method: "GET" }).handler(async () =>
+  cached("channels", 5 * 60 * 1000, loadAllChannels),
+);
 export const fetchSportsOption2 = createServerFn({ method: "GET" }).handler(async () =>
   cached("sports-option2", 60 * 1000, async () => normalizeSportsOption2(await getJson(["https://api.reidoscanais.love/sports/"]))),
 );
@@ -67,13 +94,20 @@ export const sportsOption2Query = queryOptions({
   refetchInterval: 60 * 1000,
 });
 
+export const fetchEvents = createServerFn({ method: "GET" }).handler(async () =>
+  cached("events", 60 * 1000, async () => normalizeEvents(await getJson([`${BASE}/events`]))),
+);
+export const fetchEpg = createServerFn({ method: "GET" }).handler(async () =>
+  cached("epg", 10 * 60 * 1000, async () => normalizeEpg(await getJson([`${BASE}/epg_all`]))),
+);
+
 // Shared server implementation: HTTP handlers must not call server-function RPC stubs.
 export async function loadRecommendationSchedule() {
   const [channels, epg] = await Promise.all([
-    cached("channels", 5 * 60 * 1000, async () => normalizeChannels(await getJson([`${BASE}/getcanais.json`, `${BASE}/channels`]))),
-    cached("epg", 10 * 60 * 1000, async () => normalizeEpg(await getJson([`${BASE}/epg_all`]))).catch(() => null),
+    cached("channels", 5 * 60 * 1000, loadAllChannels),
+    cached("epg", 10 * 60 * 1000, async () => normalizeEpg(await getJson([`${BASE}/epg_all`]))),
   ]);
-  return { channels: channels.channels, categories: channels.categories, epg: epg ?? {}, scheduleAvailable: epg !== null };
+  return { channels: channels.channels, categories: channels.categories, epg, scheduleAvailable: true };
 }
 
 export const channelsQuery = queryOptions({

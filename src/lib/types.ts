@@ -7,6 +7,8 @@ export type Channel = {
   preview?: string | undefined;
   url?: string | undefined;
   categories: number[];
+  provider?: "bugoumods" | undefined;
+  providerUrl?: string | undefined;
 };
 
 export type ChannelsData = { categories: Category[]; channels: Channel[] };

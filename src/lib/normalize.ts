@@ -97,6 +97,73 @@ export function normalizeEpg(raw: unknown): EpgMap {
   return map;
 }
 
+
+// Identificador reservado para a categoria agregadora dos canais da API regional.
+export const GLOBO_REGIONAIS_CATEGORY_ID = -491;
+
+function safeHttpsUrl(value: unknown): string | undefined {
+  const candidate = str(value);
+  if (!candidate) return undefined;
+  try {
+    const parsed = new URL(candidate);
+    return parsed.protocol === "https:" ? parsed.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Normaliza o formato específico da API BugouMods e gera a URL do player
+ * V3D com os dados de cada canal (sem IDs, nomes ou imagens fixos de exemplos).
+ */
+export function normalizeGloboRegionais(raw: unknown): Channel[] {
+  const records = Array.isArray(raw)
+    ? raw
+    : isObj(raw) && Array.isArray(raw.channels)
+      ? raw.channels
+      : isObj(raw) && Array.isArray(raw.data)
+        ? raw.data
+        : isObj(raw) && raw.id !== undefined
+          ? [raw]
+          : [];
+
+  const channels: Channel[] = [];
+  const seen = new Set<string>();
+
+  for (const item of records) {
+    if (!isObj(item)) continue;
+    const id = str(String(item.id ?? ""));
+    const name = str(item.nome);
+    const image = safeHttpsUrl(item.capa);
+    const providerLink = safeHttpsUrl(item.link);
+    if (!id || !name || seen.has(id)) continue;
+    seen.add(id);
+
+    const player = new URL("https://v3d.bugoumods.com/");
+    player.searchParams.set("play", "1");
+    player.searchParams.set("type", "live_streams");
+    player.searchParams.set("id", id);
+    player.searchParams.set("name", name);
+    if (image) player.searchParams.set("img", image);
+    player.searchParams.set("back", "/tv?cat=491,492");
+    player.searchParams.set("sfpreview", "1");
+
+    channels.push({
+      id: `bugoumods-${id}`,
+      name,
+      image,
+      preview: image,
+      url: player.toString(),
+      categories: [GLOBO_REGIONAIS_CATEGORY_ID],
+      provider: "bugoumods",
+      providerUrl: providerLink,
+    });
+  }
+
+  return channels;
+}
+
+
 /** Separate catalog for the second sports provider; never replaces the first. */
 export function normalizeSportsOption2(raw: unknown): SportEvent[] {
   if (!raw || typeof raw !== "object" || !("data" in raw) || !Array.isArray(raw.data) || ("success" in raw && raw.success === false)) {
@@ -125,23 +192,16 @@ export function normalizeSportsOption2(raw: unknown): SportEvent[] {
       const url = safeUrl(embed["embed_url"]);
       if (!url || players.includes(url)) continue;
       players.push(url);
-      playerLabels.push([str(embed["provider"]) ?? `Opção ${players.length}`, str(embed["quality"])].filter(Boolean).join(" · "));
+      playerLabels.push((str(embed["provider"]) || ("Opção " + players.length)) + (str(embed["quality"]) ? " · " + str(embed["quality"]) : ""));
     }
     const timestamp = e["start_timestamp"];
     const fallback = str(e["start_time"]);
-    const parsed = typeof timestamp === "number" && Number.isFinite(timestamp)
-      ? timestamp * 1000
-      : fallback ? Date.parse(`${fallback.replace(" ", "T")}-03:00`) : NaN;
+    const parsed = typeof timestamp === "number" && Number.isFinite(timestamp) ? timestamp * 1000 : fallback ? Date.parse(fallback.replace(" ", "T") + "-03:00") : NaN;
     const date = new Date(parsed);
     const start = Number.isNaN(date.getTime()) ? undefined : date.toISOString();
     const parts = title.split(/\s+(?:x|vs\.?)\s+/i);
     const status = e["status"] === "finished" ? "ended" : e["status"] === "live" ? "live" : e["status"] === "upcoming" || e["status"] === "scheduled" ? "upcoming" : undefined;
-    out.push({
-      id, slug: id, title, source: "option2", poster: safeUrl(e["poster"]),
-      league: { name: str(e["competition"]) ?? str(e["category"]) ?? "Outros Esportes" },
-      home: { name: parts[0] ?? title }, away: { name: parts.slice(1).join(" x ") || "A definir" },
-      start, players, playerLabels, ...(status ? { status } : {}),
-    });
+    out.push({ id, slug: id, title, source: "option2", poster: safeUrl(e["poster"]), league: { name: str(e["competition"]) ?? str(e["category"]) ?? "Outros Esportes" }, home: { name: parts[0] ?? title }, away: { name: parts.slice(1).join(" x ") || "A definir" }, start, players, playerLabels, ...(status ? { status } : {}) });
   }
   return out;
 }

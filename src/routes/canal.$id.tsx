@@ -73,7 +73,7 @@ function ChannelPage() {
               {data.channels.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
-          <Player src={channel.url} title={channel.name} onPrev={() => go(idx - 1)} onNext={() => go(idx + 1)} />
+          <Player src={channel.url} title={channel.name} onPrev={() => go(idx - 1)} onNext={() => go(idx + 1)} sandboxPopups={channel.provider === "bugoumods"} />
           <div className="flex items-center gap-4">
             <SafeImg src={channel.image} alt={channel.name} className="h-14 w-20 rounded-lg bg-card object-contain p-2" />
             <div>
