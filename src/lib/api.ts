@@ -238,7 +238,7 @@ export const fetchEpg = createServerFn({ method: "GET" }).handler(async () =>
 // Shared server implementation: HTTP handlers must not call server-function RPC stubs.
 export async function loadRecommendationSchedule() {
   const [channels, epg] = await Promise.all([
-    cached("channels", millisecondsUntilDailyChannelRefresh(), loadAllChannels),
+    cached("channels-v2", millisecondsUntilDailyChannelRefresh(), loadAllChannels),
     cached("epg", 10 * 60 * 1000, async () => normalizeEpg(await getJson([`${BASE}/epg_all`]))),
   ]);
   return { channels: channels.channels, categories: channels.categories, epg, scheduleAvailable: true };
