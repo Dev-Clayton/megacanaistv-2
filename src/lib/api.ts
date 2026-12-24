@@ -131,6 +131,13 @@ const BUGOUMODS_CATEGORIES = [
     allowMissingPlayback: false,
     playerType: "live_streams",
   },
+  {
+    id: 14,
+    name: "Canais Religiosos",
+    endpoint: "https://embed.bugoumods.com/index.php?ajax=1&type=live_streams&cat=14",
+    allowMissingPlayback: false,
+    playerType: "live_streams",
+  },
 ] as const;
 
 async function loadAllChannels() {
