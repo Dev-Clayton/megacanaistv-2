@@ -9,6 +9,48 @@ const BASE = "https://embedtv.my/api";
 type CacheEntry = { value?: unknown; expiresAt: number; pending?: Promise<unknown> };
 const responseCache = new Map<string, CacheEntry>();
 
+// O catálogo permanece em cache até as 04:00 no fuso de Brasília/Bahia.
+// Após esse horário, a primeira requisição serve o cache antigo e dispara
+// uma atualização em segundo plano (stale-while-revalidate).
+const CACHE_TIME_ZONE = "America/Bahia";
+const cacheTimeFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: CACHE_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
+
+function millisecondsUntilDailyChannelRefresh(now = Date.now()): number {
+  const parts = Object.fromEntries(
+    cacheTimeFormatter.formatToParts(new Date(now))
+      .filter((part) => part.type !== "literal")
+      .map((part) => [part.type, Number(part.value)]),
+  ) as Record<string, number>;
+
+  // Representa 04:00 da data local como UTC e corrige pelo offset real
+  // do fuso informado pelo Intl (sem depender do fuso do servidor).
+  const localTarget = Date.UTC(parts.year, parts.month - 1, parts.day, 4, 0, 0);
+  const offsetAt = (timestamp: number) => {
+    const zoned = Object.fromEntries(
+      cacheTimeFormatter.formatToParts(new Date(timestamp))
+        .filter((part) => part.type !== "literal")
+        .map((part) => [part.type, Number(part.value)]),
+    ) as Record<string, number>;
+    return Date.UTC(zoned.year, zoned.month - 1, zoned.day, zoned.hour, zoned.minute, zoned.second) - timestamp;
+  };
+
+  let nextReset = localTarget - offsetAt(localTarget);
+  if (nextReset <= now) {
+    const tomorrowLocalTarget = localTarget + 24 * 60 * 60 * 1000;
+    nextReset = tomorrowLocalTarget - offsetAt(tomorrowLocalTarget);
+  }
+  return Math.max(1_000, nextReset - now);
+}
+
 async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
   const now = Date.now();
   const entry = responseCache.get(key) as CacheEntry | undefined;
@@ -130,7 +172,7 @@ async function loadAllChannels() {
 }
 
 export const fetchChannels = createServerFn({ method: "GET" }).handler(async () =>
-  cached("channels", 10 * 60 * 1000, loadAllChannels),
+  cached("channels", millisecondsUntilDailyChannelRefresh(), loadAllChannels),
 );
 export const fetchSportsOption2 = createServerFn({ method: "GET" }).handler(async () =>
   cached("sports-option2", 60 * 1000, async () => normalizeSportsOption2(await getJson(["https://api.reidoscanais.love/sports/"]))),
@@ -153,7 +195,7 @@ export const fetchEpg = createServerFn({ method: "GET" }).handler(async () =>
 // Shared server implementation: HTTP handlers must not call server-function RPC stubs.
 export async function loadRecommendationSchedule() {
   const [channels, epg] = await Promise.all([
-    cached("channels", 10 * 60 * 1000, loadAllChannels),
+    cached("channels", millisecondsUntilDailyChannelRefresh(), loadAllChannels),
     cached("epg", 10 * 60 * 1000, async () => normalizeEpg(await getJson([`${BASE}/epg_all`]))),
   ]);
   return { channels: channels.channels, categories: channels.categories, epg, scheduleAvailable: true };
