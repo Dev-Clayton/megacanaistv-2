@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
-import { normalizeChannels, normalizeEpg, normalizeEvents } from "./normalize";
+import { GLOBO_REGIONAIS_CATEGORY_ID, normalizeChannels, normalizeEpg, normalizeEvents, normalizeGloboRegionais } from "./normalize";
 
 const BASE = "https://embedtv.lat/api";
 
@@ -58,7 +58,31 @@ async function getJson(urls: string[]): Promise<unknown> {
 
 export const fetchChannels = createServerFn({ method: "GET" }).handler(async () =>
   cached("channels", 5 * 60 * 1000, async () =>
-    normalizeChannels(await getJson([`${BASE}/getcanais.json`, `${BASE}/channels`])),
+    (async () => {
+      const base = normalizeChannels(await getJson([`${BASE}/getcanais.json`, `${BASE}/channels`]));
+      // A fonte regional é opcional: sua indisponibilidade não derruba os canais existentes.
+      try {
+        const regional = normalizeGloboRegionais(await getJson([
+          "https://embed.bugoumods.com/?api=1&t=live&c=491,492",
+        ]));
+        if (regional.length) {
+          const categoryId = GLOBO_REGIONAIS_CATEGORY_ID;
+          const categories = [
+            ...base.categories.filter((category) => category.id !== categoryId),
+            { id: categoryId, name: "Globo Regionais" },
+          ];
+          const existingIds = new Set(base.channels.map((channel) => channel.id));
+          const channels = [
+            ...base.channels,
+            ...regional.filter((channel) => !existingIds.has(channel.id)),
+          ];
+          return { categories, channels };
+        }
+      } catch (error) {
+        console.warn("[Mega Canais] API Globo Regionais indisponível:", error);
+      }
+      return base;
+    })(),
   ),
 );
 export const fetchEvents = createServerFn({ method: "GET" }).handler(async () =>
