@@ -73,7 +73,12 @@ async function loadAllChannels() {
   // Dispara todas as fontes ao mesmo tempo: o tempo total deixa de somar
   // a espera da API base + Globo + categoria 24h.
   const [baseResult, regionalResult, ...categoryResults] = await Promise.all([
-    getJson([`${BASE}/getcanais.json`, `${BASE}/channels`]),
+    getJson([`${BASE}/getcanais.json`, `${BASE}/channels`]).catch((error) => {
+      // A API principal não pode impedir o catálogo de abrir quando uma fonte
+      // externa (Globo/BugouMods) ainda está disponível.
+      console.warn("[Mega Canais] API principal indisponível:", error);
+      return { categories: [], channels: [] };
+    }),
     getJson(["https://embed.bugoumods.com/?api=1&t=live&c=491,492"])
       .then((raw) => ({ ok: true as const, channels: normalizeGloboRegionais(raw) }))
       .catch((error) => {
