@@ -28,18 +28,7 @@ async function getJson(url: string): Promise<unknown> {
   if (!response.ok) throw new Error(`Serviço de catálogo respondeu HTTP ${response.status}`);
   return response.json();
 }
-async function getText(url: string): Promise<string> {
-  const response = await fetch(url, { headers: { Accept: "text/plain, application/json" }, signal: AbortSignal.timeout(18000) });
-  if (!response.ok) throw new Error(`Lista de catálogo respondeu HTTP ${response.status}`);
-  return response.text();
-}
 
-function extractNumericIds(raw: string): string[] {
-  // A lista oficial é TXT com um ID por linha; também toleramos JSON ou separadores variados.
-  const source = raw["replace"](/^\uFEFF/, "");
-  const values = source.match(/\b\d{1,12}\b/g) ?? [];
-  return [...new Set(values)];
-}
 
 function parseListRows(raw: unknown): Record<string, any>[] {
   if (Array.isArray(raw)) return raw["filter"](object);
