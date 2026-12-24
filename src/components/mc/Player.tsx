@@ -31,7 +31,7 @@ export function Player({ src, title, onPrev, onNext, mode = "live", sandboxPopup
     try { return new URL(src).hostname.toLowerCase() === "embed.bugoumods.com" || new URL(src).hostname.toLowerCase().endsWith(".bugoumods.com"); }
     catch { return false; }
   })();
-  const requiresUnlock = !sandboxPopups || isBugouModsPlayer;
+  const requiresUnlock = isBugouModsPlayer;
 
   useEffect(() => {
     setUnlocked(false);
@@ -125,7 +125,7 @@ export function Player({ src, title, onPrev, onNext, mode = "live", sandboxPopup
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center">
             <TvMinimal className="size-10 text-muted-foreground" />
             <p className="font-semibold">Transmissão indisponível</p>
-            <p className="text-sm text-muted-foreground">Este conteúdo não possui um endereço de player no momento.</p>
+            <p className="text-sm text-muted-foreground">O catálogo não forneceu um endereço de reprodução para este canal. A fonte precisa disponibilizar uma URL válida.</p>
           </div>
         )}
       </div>
