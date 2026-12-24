@@ -7,6 +7,7 @@ import { formatDay, formatTime } from "@/lib/time";
 import type { Recommendation } from "@/lib/recommendations";
 
 export function Recommendations() {
+  const [ready, setReady] = useState(false);
   const [description, setDescription] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -16,6 +17,7 @@ export function Recommendations() {
   const [source, setSource] = useState("");
   const abort = useRef<AbortController | null>(null);
   useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => setReady(true), []);
 
   async function recommend() {
     const controller = new AbortController(); abort.current = controller;
@@ -43,7 +45,7 @@ export function Recommendations() {
     } finally { setBusy(false); setStatus(""); abort.current = null; }
   }
 
-  return <section id="para-voce" aria-labelledby="recommendations-title" className="scroll-mt-32 border-y bg-secondary/20 px-4 py-8 md:px-10">
+  return <section id="para-voce" data-testid={ready ? "recommendations-ready" : undefined} aria-labelledby="recommendations-title" className="scroll-mt-32 border-y bg-secondary/20 px-4 py-8 md:px-10">
     <div className="max-w-3xl space-y-4">
       <div className="flex items-center gap-3"><WandSparkles className="size-6 shrink-0 text-primary" /><h2 id="recommendations-title" className="text-2xl font-extrabold">O que você quer assistir?</h2><span className="text-xs font-bold text-primary">IA</span></div>
       <p className="text-sm leading-relaxed text-muted-foreground">A IA consulta nosso catálogo, as categorias dos canais e a programação disponível. Não pesquisa fora do app nem inventa programas ou horários.</p>
