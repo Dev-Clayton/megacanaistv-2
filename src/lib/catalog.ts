@@ -155,7 +155,7 @@ async function readMovies(): Promise<CatalogItem[]> {
       const id = String(value["id"] ?? value["stream_id"] ?? "").trim();
       const title = safeText(value["nome"]) ?? safeText(value["name"]) ?? safeText(value["title"]);
       const playerUrl = safeText(value["link"]) ?? safeText(value["url"]) ?? safeText(value["direct_source"]);
-      if (!/^\\d+$/.test(id) || !title || !playerUrl || seen.has(id)) continue;
+      if (!/^\d+$/.test(id) || !title || !playerUrl || seen.has(id)) continue;
       let parsedPlayer: URL;
       try {
         parsedPlayer = new URL(playerUrl);
