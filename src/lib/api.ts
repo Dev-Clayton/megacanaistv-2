@@ -108,8 +108,7 @@ async function loadAllChannels() {
   }));
 
   for (const { category, channels: categoryChannels } of results) {
-    // A categoria só aparece quando a API realmente devolve canais válidos.
-    if (!categoryChannels.length) continue;
+    // Mantém as três categorias visíveis mesmo quando uma API estiver temporariamente indisponível.
     if (!categories.some((item) => item.id === category.id)) {
       categories.push({ id: category.id, name: category.name });
     }
