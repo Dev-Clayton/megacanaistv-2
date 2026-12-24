@@ -15,6 +15,8 @@ export type CatalogItem = {
   rating?: number | undefined;
   kind: CatalogKind;
   seasons?: Record<string, Record<string, string>>;
+  category?: string;
+  playerUrl?: string;
 };
 export type CatalogDetails = CatalogItem & { playerUrl: string };
 
@@ -133,15 +135,47 @@ async function readSeriesList(kind: Exclude<CatalogKind, "movie">, enrich = true
 }
 
 async function readMovies(): Promise<CatalogItem[]> {
-  const text = await getText(`${API}/list-movie-ids.txt`);
-  const ids = extractNumericIds(text).slice(0, 120);
-  if (!ids.length) throw new Error("A lista de filmes da RedeFlixApi não retornou IDs TMDB válidos. Confira https://redeflixapi.store/list-movie-ids.txt.");
-  const items: CatalogItem[] = ids.map((id) => ({ id, title: `Filme ${id}`, kind: "movie" }));
-  const { apiKey, accessToken } = tmdbCredentials();
-  if (!apiKey && !accessToken) return items;
-  const enriched: CatalogItem[] = [];
-  for (let i = 0; i < items.length; i += 6) enriched.push(...await Promise.all(items.slice(i, i + 6).map(enrichWithTmdb)));
-  return enriched;
+  const raw = await getJson("https://embed.bugoumods.com/?api=1&t=vod&c=all");
+  if (!object(raw)) throw new Error("A API BugouMods não retornou um catálogo de filmes válido.");
+
+  const items: CatalogItem[] = [];
+  const seen = new Set<string>();
+  for (const [category, values] of Object.entries(raw)) {
+    if (!Array.isArray(values)) continue;
+    for (const value of values) {
+      if (!object(value)) continue;
+      const id = String(value["id"] ?? "").trim();
+      const title = safeText(value["nome"]) ?? safeText(value["name"]);
+      const playerUrl = safeText(value["link"]);
+      if (!/^\d+$/.test(id) || !title || !playerUrl || seen.has(id)) continue;
+      let parsedPlayer: URL;
+      try {
+        parsedPlayer = new URL(playerUrl);
+        if (parsedPlayer.protocol !== "https:" && parsedPlayer.protocol !== "http:") continue;
+      } catch {
+        continue;
+      }
+      const poster = safeText(value["capa"]);
+      let safePoster: string | undefined;
+      if (poster) {
+        try {
+          const parsedPoster = new URL(poster);
+          if (parsedPoster.protocol === "https:" || parsedPoster.protocol === "http:") safePoster = parsedPoster.href;
+        } catch { /* capa inválida: mantém o card sem imagem */ }
+      }
+      seen.add(id);
+      items.push({
+        id,
+        title,
+        poster: safePoster,
+        kind: "movie",
+        category: safeText(value["categoria"]) ?? category,
+        playerUrl: parsedPlayer.href,
+      });
+    }
+  }
+  if (!items.length) throw new Error("A API BugouMods não retornou filmes com ID, nome e link de reprodução válidos.");
+  return items;
 }
 
 export const fetchMovies = createServerFn({ method: "GET" }).handler(async () => readMovies());
@@ -150,9 +184,10 @@ export const fetchAnime = createServerFn({ method: "GET" }).handler(async () => 
 export const fetchDorama = createServerFn({ method: "GET" }).handler(async () => readSeriesList("dorama"));
 
 export const fetchMovieDetails = createServerFn({ method: "GET" }).inputValidator((input: { id: string }) => input).handler(async ({ data }) => {
-  if (!/^\d+$/.test(data.id)) throw new Error("ID TMDB inválido");
-  const item = await enrichWithTmdb({ id: data.id, title: `Filme ${data.id}`, kind: "movie" });
-  return { ...item, playerUrl: `${API}/filme/${data.id}` } satisfies CatalogDetails;
+  if (!/^\d+$/.test(data.id)) throw new Error("ID de filme inválido");
+  const item = (await readMovies()).find((entry) => entry.id === data.id);
+  if (!item?.playerUrl) throw new Error("Filme não encontrado no catálogo BugouMods.");
+  return { ...item, playerUrl: item.playerUrl } satisfies CatalogDetails;
 });
 
 export const fetchSeriesDetails = createServerFn({ method: "GET" }).inputValidator((input: { id: string; kind?: "tv" | "anime" | "dorama" }) => input).handler(async ({ data }) => {
