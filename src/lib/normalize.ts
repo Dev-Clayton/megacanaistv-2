@@ -118,7 +118,7 @@ function safeHttpsUrl(value: unknown): string | undefined {
  * Normaliza os canais regionais usando diretamente o link de reprodução
  * fornecido pela API. Nenhuma URL de player é montada manualmente.
  */
-export function normalizeGloboRegionais(raw: unknown, categoryId = GLOBO_REGIONAIS_CATEGORY_ID, idNamespace = "bugoumods", allowMissingPlayback = false): Channel[] {
+export function normalizeGloboRegionais(raw: unknown, categoryId = GLOBO_REGIONAIS_CATEGORY_ID, idNamespace = "bugoumods", allowMissingPlayback = false, playerType?: "live_streams"): Channel[] {
   const records: Record<string, unknown>[] = [];
   const visited = new Set<object>();
   // A API BugouMods pode envolver os registros em diferentes níveis
@@ -161,9 +161,15 @@ export function normalizeGloboRegionais(raw: unknown, categoryId = GLOBO_REGIONA
     const image = [item.capa, item.image, item.logo, item.thumbnail, item.stream_icon, item.cover]
       .map(safeHttpsUrl)
       .find((value): value is string => Boolean(value));
-    const apiPlaybackUrl = [item.link, item.url, item.stream_url, item.streamUrl, item.direct_source, item.stream_source]
+    const directPlaybackUrl = [item.link, item.url, item.stream_url, item.streamUrl, item.direct_source, item.stream_source]
       .map(safeHttpsUrl)
       .find((value): value is string => Boolean(value));
+    // A categoria 24H Anime fornece stream_id, nome, imagem e extensão,
+    // mas não direct_source. Nesse caso, usa o player oficial do provedor.
+    const generatedPlayerUrl = playerType === "live_streams"
+      ? safeHttpsUrl(`https://embed.bugoumods.com/player.php?type=live_streams&id=${encodeURIComponent(id)}&ext=${encodeURIComponent(str(item.container_extension) ?? "ts")}&name=${encodeURIComponent(name)}&img=${encodeURIComponent(image ?? "")}`)
+      : undefined;
+    const apiPlaybackUrl = directPlaybackUrl ?? generatedPlayerUrl;
     if (!id || !name || (!apiPlaybackUrl && !allowMissingPlayback) || seen.has(id)) continue;
     seen.add(id);
     channels.push({
