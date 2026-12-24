@@ -58,7 +58,9 @@ async function getJson(urls: string[]): Promise<unknown> {
 
 const BUGOUMODS_CATEGORIES = [
   {
-    id: 8,
+    // ID interno exclusivo para não colidir com a categoria 8 da API principal.
+    // O parâmetro cat=8 abaixo continua sendo o ID exigido pela API BugouMods.
+    id: 80008,
     name: "PPV ESPORTE",
     endpoint: "https://embed.bugoumods.com/index.php?ajax=1&type=live_streams&cat=8&_t=1798090142960",
   },
