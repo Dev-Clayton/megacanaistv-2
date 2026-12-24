@@ -22,7 +22,7 @@ export function Header() {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-xl">
+    <header className="mc-tv-safe sticky top-0 z-40 border-b bg-background/85 backdrop-blur-xl">
       <div className="flex h-16 min-w-0 items-center gap-2 px-3 sm:gap-3 sm:px-4 md:gap-4 md:px-6 xl:px-10">
         <Logo />
         <nav className="hidden min-w-0 items-center gap-1 lg:flex" aria-label="Principal">
