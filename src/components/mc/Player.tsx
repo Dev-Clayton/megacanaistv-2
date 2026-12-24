@@ -98,7 +98,7 @@ export function Player({ src, streamId, title, onPrev, onNext, mode = "live", sa
 
   return (
     <div ref={wrap} data-stream-id={streamId} className={cn("flex flex-col bg-scrim", expanded && "fixed inset-0 z-50", !big && "overflow-hidden rounded-xl shadow-card")}>
-      <div className={cn("relative w-full bg-scrim", big ? "flex-1" : "aspect-video")}>
+      <div className={cn("mc-player-frame relative w-full bg-scrim", big ? "flex-1" : "aspect-video")}>
         {src && requiresUnlock && !unlocked ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-scrim p-6 text-center">
             <TvMinimal className="size-12 text-primary" />
