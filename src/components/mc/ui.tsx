@@ -19,7 +19,7 @@ export function ChannelCard({ channel, className }: { channel: Channel; classNam
       to="/canal/$id"
       params={{ id: channel.id }}
       className={cn(
-        "group block overflow-hidden rounded-xl bg-card shadow-card outline-none transition duration-300 hover:-translate-y-1 hover:shadow-glow focus:shadow-glow focus:ring-2 focus:ring-ring",
+        "mc-channel-card group block overflow-hidden rounded-xl bg-card shadow-card outline-none transition duration-300 hover:-translate-y-1 hover:shadow-glow focus:shadow-glow focus:ring-2 focus:ring-ring",
         className,
       )}
     >
@@ -64,7 +64,7 @@ export function Carousel({ title, to, children }: { title: string; to?: ReactNod
         {to}
       </div>
       <div className="relative">
-        <div ref={ref} onKeyDown={onKeyDown} className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-4 pt-1 md:scroll-px-10 md:gap-4 md:px-10" aria-label={title}>
+        <div ref={ref} onKeyDown={onKeyDown} className="mc-carousel-track no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-4 pt-1 md:scroll-px-10 md:gap-4 md:px-10" aria-label={title}>
           {children}
         </div>
         {(["left", "right"] as const).map((side) => (
@@ -141,7 +141,7 @@ export function EventCard({ event, now, className }: { event: SportEvent; now: n
 
 export function LoadingGrid({ count = 12 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6" aria-busy>
+    <div className="mc-channel-grid grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6" aria-busy>
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="aspect-[16/11] animate-pulse rounded-xl bg-card" />
       ))}
