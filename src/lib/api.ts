@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
 import { GLOBO_REGIONAIS_CATEGORY_ID, normalizeChannels, normalizeEpg, normalizeEvents, normalizeGloboRegionais, normalizeSportsOption2 } from "./normalize";
+import ppvEsporte from "./pvpesporte.json";
 
 const BASE = "https://embedtv.my/api";
 
@@ -58,13 +59,6 @@ async function getJson(urls: string[]): Promise<unknown> {
 
 const BUGOUMODS_CATEGORIES = [
   {
-    // ID interno exclusivo para não colidir com a categoria 8 da API principal.
-    // O parâmetro cat=8 abaixo continua sendo o ID exigido pela API BugouMods.
-    id: 80008,
-    name: "PPV ESPORTE",
-    endpoint: "https://embed.bugoumods.com/index.php?ajax=1&type=live_streams&cat=8&_t=1798090142960",
-  },
-  {
     id: 5200,
     name: "24h Desenhos",
     endpoint: "https://embed.bugoumods.com/?api=1&t=vod&c=all",
@@ -113,6 +107,27 @@ async function loadAllChannels() {
       channels.push(channel);
       existingIds.add(channel.id);
     }
+  }
+
+  // PPV ESPORTE é carregado do catálogo versionado no próprio repositório.
+  const ppvCategoryId = ppvEsporte.category.id;
+  if (!categories.some((item) => item.id === ppvCategoryId)) {
+    categories.push({ id: ppvCategoryId, name: ppvEsporte.category.name });
+  }
+  for (const item of ppvEsporte.channels) {
+    const id = `ppv-${item.stream_id}`;
+    if (existingIds.has(id)) continue;
+    channels.push({
+      id,
+      name: item.name,
+      image: item.stream_icon || undefined,
+      preview: item.stream_icon || undefined,
+      url: item.direct_source || undefined,
+      categories: [ppvCategoryId],
+      provider: "bugoumods",
+      providerUrl: item.direct_source || undefined,
+    });
+    existingIds.add(id);
   }
 
   for (const result of categoryResults) {
