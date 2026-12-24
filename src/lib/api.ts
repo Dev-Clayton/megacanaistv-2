@@ -132,6 +132,13 @@ const BUGOUMODS_CATEGORIES = [
     playerType: "live_streams",
   },
   {
+    id: 80,
+    name: "Canais Record",
+    endpoint: "https://embed.bugoumods.com/index.php?ajax=1&type=live_streams&cat=80",
+    allowMissingPlayback: false,
+    playerType: "live_streams",
+  },
+  {
     id: 14,
     name: "Canais Religiosos",
     endpoint: "https://embed.bugoumods.com/index.php?ajax=1&type=live_streams&cat=14",
