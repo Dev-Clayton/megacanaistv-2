@@ -62,6 +62,12 @@ async function getJson(urls: string[]): Promise<unknown> {
 
 const BUGOUMODS_CATEGORIES = [
   {
+    id: -5197,
+    name: "Animes 24h",
+    endpoint: "https://embed.bugoumods.com/index.php?ajax=1&type=live_streams&cat=5197",
+    allowMissingPlayback: true,
+  },
+  {
     id: -14,
     name: "Religiosos",
     endpoint: "https://embed.bugoumods.com/index.php?ajax=1&type=live_streams&cat=14",
@@ -86,11 +92,9 @@ async function loadAllChannels() {
       }),
     ...BUGOUMODS_CATEGORIES.map(async (category) => {
       try {
-        const endpoint = category.id === -14
-          ? `${category.endpoint}&_t=${Date.now()}`
-          : category.endpoint;
+        const endpoint = `${category.endpoint}&_t=${Date.now()}`;
         const raw = await getJson([endpoint]);
-        return { category, channels: normalizeGloboRegionais(raw, category.id, `bugoumods-${category.id}`) };
+        return { category, channels: normalizeGloboRegionais(raw, category.id, `bugoumods-${category.id}`, category.allowMissingPlayback) };
       } catch (error) {
         console.warn(`[Mega Canais] API ${category.name} indisponível:`, error);
         return { category, channels: [] };
