@@ -22,7 +22,8 @@ export function Player({ src, title, onPrev, onNext, mode = "live", sandboxPopup
   const [expanded, setExpanded] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [showCastHelp, setShowCastHelp] = useState(false);
-  // Usa exatamente a URL retornada pela API; não inventa subdomínios de player.\n  const playerSrc = src;
+  // Usa exatamente a URL retornada pela API; não inventa subdomínios de player.
+  const playerSrc = src;
   // Links servidos pela BugouMods sempre exigem clique de liberação,
   // inclusive quando o iframe usa sandboxPopups.
   const isBugouModsPlayer = (() => {
