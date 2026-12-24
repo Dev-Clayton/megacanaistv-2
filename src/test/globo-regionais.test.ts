@@ -80,6 +80,25 @@ describe("normalizeGloboRegionais", () => {
     });
   });
 
+  it("normalizes each 24h API category with its own category ID and unique channel namespace", () => {
+    const raw = {
+      data: [{
+        id: 77,
+        name: "Anime 24h",
+        image: "https://cdn.example/anime.png",
+        link: "https://embed.bugoumods.com/player.php?id=77",
+      }],
+    };
+    const anime = normalizeGloboRegionais(raw, 5197, "bugoumods-5197");
+    const doramas = normalizeGloboRegionais(raw, 5199, "bugoumods-5199");
+    const desenhos = normalizeGloboRegionais(raw, 5200, "bugoumods-5200");
+
+    expect(anime[0]).toMatchObject({ id: "bugoumods-5197-77", categories: [5197] });
+    expect(doramas[0]).toMatchObject({ id: "bugoumods-5199-77", categories: [5199] });
+    expect(desenhos[0]).toMatchObject({ id: "bugoumods-5200-77", categories: [5200] });
+    expect(new Set([anime[0]?.id, doramas[0]?.id, desenhos[0]?.id]).size).toBe(3);
+  });
+
   it("does not fabricate a player URL when the API omits its playback link", () => {
     expect(normalizeGloboRegionais({ id: 99, nome: "Canal sem link" })).toHaveLength(0);
   });
