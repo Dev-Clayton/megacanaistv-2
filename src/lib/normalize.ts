@@ -126,7 +126,7 @@ export function normalizeGloboRegionais(raw: unknown, categoryId = GLOBO_REGIONA
   // todos os objetos/arrays até localizar registros com id, nome e link.
   const isChannelRecord = (value: unknown): value is Record<string, unknown> => {
     if (!isObj(value)) return false;
-    const id = value.id ?? value.channel_id ?? value.channelId;
+    const id = value.id ?? value.stream_id ?? value.streamId ?? value.channel_id ?? value.channelId;
     const name = value.nome ?? value.name ?? value.title ?? value.titulo;
     return id !== undefined && id !== null && String(id).trim() !== "" &&
       typeof name === "string" && name.trim() !== "";
@@ -153,15 +153,15 @@ export function normalizeGloboRegionais(raw: unknown, categoryId = GLOBO_REGIONA
   const channels: Channel[] = [];
   const seen = new Set<string>();
   for (const item of records) {
-    const rawId = item.id ?? item.channel_id ?? item.channelId;
+    const rawId = item.id ?? item.stream_id ?? item.streamId ?? item.channel_id ?? item.channelId;
     const id = str(String(rawId ?? ""));
     const name = str(item.nome) ?? str(item.name) ?? str(item.title) ?? str(item.titulo);
     // Alguns provedores enviam a primeira chave vazia e a URL válida em outra.
     // Testa cada campo separadamente para não descartar um player válido por causa de "".
-    const image = [item.capa, item.image, item.logo, item.thumbnail]
+    const image = [item.capa, item.image, item.logo, item.thumbnail, item.stream_icon, item.cover]
       .map(safeHttpsUrl)
       .find((value): value is string => Boolean(value));
-    const apiPlaybackUrl = [item.link, item.url, item.stream_url, item.streamUrl]
+    const apiPlaybackUrl = [item.link, item.url, item.stream_url, item.streamUrl, item.direct_source, item.stream_source]
       .map(safeHttpsUrl)
       .find((value): value is string => Boolean(value));
     if (!id || !name || !apiPlaybackUrl || seen.has(id)) continue;
