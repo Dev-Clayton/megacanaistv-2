@@ -103,12 +103,6 @@ async function getJson(urls: string[]): Promise<unknown> {
 }
 
 const BUGOUMODS_CATEGORIES = [
-  {
-    id: -14,
-    name: "Religiosos",
-    allowMissingPlayback: false,
-    endpoint: "https://embed.bugoumods.com/index.php?ajax=1&type=live_streams&cat=14",
-  },
 ] as const;
 
 async function loadAllChannels() {
