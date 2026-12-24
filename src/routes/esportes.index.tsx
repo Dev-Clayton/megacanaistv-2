@@ -5,6 +5,7 @@ import { eventsQuery } from "@/lib/api";
 import { EmptyState, ErrorState, EventCard, LoadingGrid } from "@/components/mc/ui";
 import { eventStatus, type EventStatus } from "@/lib/time";
 import { useNow } from "@/hooks/use-now";
+import { SportsSources } from "@/components/mc/SportsSources";
 
 export const Route = createFileRoute("/esportes/")({
   head: () => ({
@@ -41,6 +42,7 @@ function Sports() {
 
   return (
     <div className="space-y-8 px-4 py-8 md:px-10">
+      <SportsSources />
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="text-3xl font-extrabold md:text-4xl">Esportes</h1>

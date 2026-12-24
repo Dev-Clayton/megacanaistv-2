@@ -19,6 +19,8 @@ import { Route as ApiRecommendationsRouteImport } from './routes/api/recommendat
 import { Route as CanalIdRouteImport } from './routes/canal.$id'
 import { Route as EsportesIndexRouteImport } from './routes/esportes.index'
 import { Route as EsportesSlugRouteImport } from './routes/esportes.$slug'
+import { Route as Esportes2IndexRouteImport } from './routes/esportes2.index'
+import { Route as Esportes2SlugRouteImport } from './routes/esportes2.$slug'
 import { Route as FilmeIdRouteImport } from './routes/filme.$id'
 import { Route as SerieIdRouteImport } from './routes/serie.$id'
 
@@ -72,6 +74,16 @@ const EsportesSlugRoute = EsportesSlugRouteImport.update({
   path: '/esportes/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Esportes2IndexRoute = Esportes2IndexRouteImport.update({
+  id: '/esportes2/',
+  path: '/esportes2/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Esportes2SlugRoute = Esportes2SlugRouteImport.update({
+  id: '/esportes2/$slug',
+  path: '/esportes2/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FilmeIdRoute = FilmeIdRouteImport.update({
   id: '/filme/$id',
   path: '/filme/$id',
@@ -93,9 +105,11 @@ export interface FileRoutesByFullPath {
   '/api/recommendations': typeof ApiRecommendationsRoute
   '/canal/$id': typeof CanalIdRoute
   '/esportes/$slug': typeof EsportesSlugRoute
+  '/esportes2/$slug': typeof Esportes2SlugRoute
   '/filme/$id': typeof FilmeIdRoute
   '/serie/$id': typeof SerieIdRoute
   '/esportes/': typeof EsportesIndexRoute
+  '/esportes2/': typeof Esportes2IndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -107,9 +121,11 @@ export interface FileRoutesByTo {
   '/api/recommendations': typeof ApiRecommendationsRoute
   '/canal/$id': typeof CanalIdRoute
   '/esportes/$slug': typeof EsportesSlugRoute
+  '/esportes2/$slug': typeof Esportes2SlugRoute
   '/filme/$id': typeof FilmeIdRoute
   '/serie/$id': typeof SerieIdRoute
   '/esportes': typeof EsportesIndexRoute
+  '/esportes2': typeof Esportes2IndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -122,9 +138,11 @@ export interface FileRoutesById {
   '/api/recommendations': typeof ApiRecommendationsRoute
   '/canal/$id': typeof CanalIdRoute
   '/esportes/$slug': typeof EsportesSlugRoute
+  '/esportes2/$slug': typeof Esportes2SlugRoute
   '/filme/$id': typeof FilmeIdRoute
   '/serie/$id': typeof SerieIdRoute
   '/esportes/': typeof EsportesIndexRoute
+  '/esportes2/': typeof Esportes2IndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -138,9 +156,11 @@ export interface FileRouteTypes {
     | '/api/recommendations'
     | '/canal/$id'
     | '/esportes/$slug'
+    | '/esportes2/$slug'
     | '/filme/$id'
     | '/serie/$id'
     | '/esportes/'
+    | '/esportes2/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -152,9 +172,11 @@ export interface FileRouteTypes {
     | '/api/recommendations'
     | '/canal/$id'
     | '/esportes/$slug'
+    | '/esportes2/$slug'
     | '/filme/$id'
     | '/serie/$id'
     | '/esportes'
+    | '/esportes2'
   id:
     | '__root__'
     | '/'
@@ -166,9 +188,11 @@ export interface FileRouteTypes {
     | '/api/recommendations'
     | '/canal/$id'
     | '/esportes/$slug'
+    | '/esportes2/$slug'
     | '/filme/$id'
     | '/serie/$id'
     | '/esportes/'
+    | '/esportes2/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -181,9 +205,11 @@ export interface RootRouteChildren {
   ApiRecommendationsRoute: typeof ApiRecommendationsRoute
   CanalIdRoute: typeof CanalIdRoute
   EsportesSlugRoute: typeof EsportesSlugRoute
+  Esportes2SlugRoute: typeof Esportes2SlugRoute
   FilmeIdRoute: typeof FilmeIdRoute
   SerieIdRoute: typeof SerieIdRoute
   EsportesIndexRoute: typeof EsportesIndexRoute
+  Esportes2IndexRoute: typeof Esportes2IndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -258,6 +284,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EsportesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/esportes2/': {
+      id: '/esportes2/'
+      path: '/esportes2'
+      fullPath: '/esportes2/'
+      preLoaderRoute: typeof Esportes2IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/esportes2/$slug': {
+      id: '/esportes2/$slug'
+      path: '/esportes2/$slug'
+      fullPath: '/esportes2/$slug'
+      preLoaderRoute: typeof Esportes2SlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/filme/$id': {
       id: '/filme/$id'
       path: '/filme/$id'
@@ -285,9 +325,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiRecommendationsRoute: ApiRecommendationsRoute,
   CanalIdRoute: CanalIdRoute,
   EsportesSlugRoute: EsportesSlugRoute,
+  Esportes2SlugRoute: Esportes2SlugRoute,
   FilmeIdRoute: FilmeIdRoute,
   SerieIdRoute: SerieIdRoute,
   EsportesIndexRoute: EsportesIndexRoute,
+  Esportes2IndexRoute: Esportes2IndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

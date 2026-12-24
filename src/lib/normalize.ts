@@ -162,3 +162,46 @@ export function normalizeGloboRegionais(raw: unknown): Channel[] {
 
   return channels;
 }
+
+
+/** Separate catalog for the second sports provider; never replaces the first. */
+export function normalizeSportsOption2(raw: unknown): SportEvent[] {
+  if (!raw || typeof raw !== "object" || !("data" in raw) || !Array.isArray(raw.data) || ("success" in raw && raw.success === false)) {
+    throw new Error("Resposta inválida da segunda opção de esportes");
+  }
+  const out: SportEvent[] = [];
+  const seen = new Set<string>();
+  const safeUrl = (value: unknown) => {
+    const text = str(value);
+    if (!text) return undefined;
+    try { const url = new URL(text); return url.protocol === "https:" || url.protocol === "http:" ? url.href : undefined; }
+    catch { return undefined; }
+  };
+  for (const value of raw.data) {
+    if (!value || typeof value !== "object") continue;
+    const e = value as Record<string, unknown>;
+    const id = str(e["id"]);
+    const title = str(e["title"]);
+    if (!id || !title || seen.has(id)) continue;
+    seen.add(id);
+    const players: string[] = [];
+    const playerLabels: string[] = [];
+    for (const value of Array.isArray(e["embeds"]) ? e["embeds"] : []) {
+      if (!value || typeof value !== "object") continue;
+      const embed = value as Record<string, unknown>;
+      const url = safeUrl(embed["embed_url"]);
+      if (!url || players.includes(url)) continue;
+      players.push(url);
+      playerLabels.push((str(embed["provider"]) || ("Opção " + players.length)) + (str(embed["quality"]) ? " · " + str(embed["quality"]) : ""));
+    }
+    const timestamp = e["start_timestamp"];
+    const fallback = str(e["start_time"]);
+    const parsed = typeof timestamp === "number" && Number.isFinite(timestamp) ? timestamp * 1000 : fallback ? Date.parse(fallback.replace(" ", "T") + "-03:00") : NaN;
+    const date = new Date(parsed);
+    const start = Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+    const parts = title.split(/\s+(?:x|vs\.?)\s+/i);
+    const status = e["status"] === "finished" ? "ended" : e["status"] === "live" ? "live" : e["status"] === "upcoming" || e["status"] === "scheduled" ? "upcoming" : undefined;
+    out.push({ id, slug: id, title, source: "option2", poster: safeUrl(e["poster"]), league: { name: str(e["competition"]) ?? str(e["category"]) ?? "Outros Esportes" }, home: { name: parts[0] ?? title }, away: { name: parts.slice(1).join(" x ") || "A definir" }, start, players, playerLabels, ...(status ? { status } : {}) });
+  }
+  return out;
+}

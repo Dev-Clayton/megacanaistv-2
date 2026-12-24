@@ -1,3 +1,7 @@
 - [x] Add AI recommendations grounded in current channel schedules on the home page.
 - [x] Preserve existing GitHub-added catalog, player, and compatibility changes; repair existing compilation errors minimally.
 - [x] Verify real recommendations, schedule filtering tests, and navigation to a recommended channel.
+- [x] Add a separate second sports catalog with the supplied API, preserving the current sports option and player access.
+- [x] Verify second-option listings, event navigation, transmission switching and tests.
+- [x] Correct recommendation knowledge source and verify catalog grounding, source display and credit-denial handling.
+- [ ] Live AI generation awaits owner credit recovery; do not clear or retry the persisted denial automatically.

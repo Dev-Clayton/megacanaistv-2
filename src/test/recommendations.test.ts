@@ -17,4 +17,12 @@ describe("schedule-grounded recommendations", () => {
   it("excludes channels without a player", () => {
     expect(buildCandidates([{ ...channel, url: undefined }], {}, now)).toEqual([]);
   });
+  it("uses category names from our catalog as knowledge, excluding Todos", () => {
+    const result = buildCandidates([{ ...channel, categories: [0, 2] }], {}, now, [{ id: 0, name: "Todos" }, { id: 2, name: "Notícias" }, { id: 3, name: "Esportes" }]);
+    expect(result[0]?.categories).toEqual(["Notícias"]);
+  });
+  it("keeps our channel available without claiming a confirmed schedule", () => {
+    const candidates = buildCandidates([channel], {}, now);
+    expect(resolveRecommendations({ summary: "", selections: [{ candidateId: "channel:test", reason: "Canal do catálogo" }] }, candidates)[0]).toMatchObject({ channelId: "test", title: "Canal teste", start: null, status: "channel" });
+  });
 });

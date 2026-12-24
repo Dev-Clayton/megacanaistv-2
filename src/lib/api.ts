@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
-import { GLOBO_REGIONAIS_CATEGORY_ID, normalizeChannels, normalizeEpg, normalizeEvents, normalizeGloboRegionais } from "./normalize";
+import { GLOBO_REGIONAIS_CATEGORY_ID, normalizeChannels, normalizeEpg, normalizeEvents, normalizeGloboRegionais, normalizeSportsOption2 } from "./normalize";
 
-const BASE = "https://embedtv.lat/api";
+const BASE = "https://embedtv.my/api";
 
 // Cache em memória do servidor: evita consultar a API externa em toda navegação.
 // Quando expira, devolve o último valor disponível enquanto atualiza em segundo plano.
@@ -83,6 +83,17 @@ async function loadAllChannels() {
 export const fetchChannels = createServerFn({ method: "GET" }).handler(async () =>
   cached("channels", 5 * 60 * 1000, loadAllChannels),
 );
+export const fetchSportsOption2 = createServerFn({ method: "GET" }).handler(async () =>
+  cached("sports-option2", 60 * 1000, async () => normalizeSportsOption2(await getJson(["https://api.reidoscanais.love/sports/"]))),
+);
+
+export const sportsOption2Query = queryOptions({
+  queryKey: ["sports-option2"],
+  queryFn: () => fetchSportsOption2(),
+  staleTime: 60 * 1000,
+  refetchInterval: 60 * 1000,
+});
+
 export const fetchEvents = createServerFn({ method: "GET" }).handler(async () =>
   cached("events", 60 * 1000, async () => normalizeEvents(await getJson([`${BASE}/events`]))),
 );
@@ -96,7 +107,7 @@ export async function loadRecommendationSchedule() {
     cached("channels", 5 * 60 * 1000, loadAllChannels),
     cached("epg", 10 * 60 * 1000, async () => normalizeEpg(await getJson([`${BASE}/epg_all`]))),
   ]);
-  return { channels: channels.channels, epg };
+  return { channels: channels.channels, categories: channels.categories, epg, scheduleAvailable: true };
 }
 
 export const channelsQuery = queryOptions({
