@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Cast, ChevronLeft, ChevronRight, Maximize, Minimize, PlayCircle, RotateCw, TvMinimal, Unlock, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type Props = { src?: string | undefined; title: string; onPrev?: () => void; onNext?: () => void; mode?: "live" | "on-demand"; sandboxPopups?: boolean };
+type Props = { src?: string | undefined; streamId?: string | undefined; title: string; onPrev?: () => void; onNext?: () => void; mode?: "live" | "on-demand"; sandboxPopups?: boolean };
 
 type LegacyFullscreenElement = HTMLElement & {
   webkitRequestFullscreen?: () => Promise<void> | void;
@@ -15,7 +15,7 @@ type LegacyFullscreenDocument = Document & {
 
 const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-secondary px-3 text-sm font-semibold transition hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring";
 
-export function Player({ src, title, onPrev, onNext, mode = "live", sandboxPopups = false }: Props) {
+export function Player({ src, streamId, title, onPrev, onNext, mode = "live", sandboxPopups = false }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const [nonce, setNonce] = useState(0);
   const [fs, setFs] = useState(false);
@@ -97,7 +97,7 @@ export function Player({ src, title, onPrev, onNext, mode = "live", sandboxPopup
   };
 
   return (
-    <div ref={wrap} className={cn("flex flex-col bg-scrim", expanded && "fixed inset-0 z-50", !big && "overflow-hidden rounded-xl shadow-card")}>
+    <div ref={wrap} data-stream-id={streamId} className={cn("flex flex-col bg-scrim", expanded && "fixed inset-0 z-50", !big && "overflow-hidden rounded-xl shadow-card")}>
       <div className={cn("relative w-full bg-scrim", big ? "flex-1" : "aspect-video")}>
         {src && requiresUnlock && !unlocked ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-scrim p-6 text-center">
