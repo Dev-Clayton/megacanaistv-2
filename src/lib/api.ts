@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
-import { normalizeChannels, normalizeEpg, normalizeEvents } from "./normalize";
+import { GLOBO_REGIONAIS_CATEGORY_ID, normalizeChannels, normalizeEpg, normalizeEvents, normalizeGloboRegionais } from "./normalize";
 
 const BASE = "https://embedtv.lat/api";
 
@@ -56,10 +56,32 @@ async function getJson(urls: string[]): Promise<unknown> {
   throw new Error(`Falha ao conectar à API (${String((lastErr as Error)?.message ?? lastErr)})`);
 }
 
+async function loadAllChannels() {
+  const base = normalizeChannels(await getJson([`${BASE}/getcanais.json`, `${BASE}/channels`]));
+  // A fonte regional é opcional: sua indisponibilidade não derruba os canais existentes.
+  try {
+    const regional = normalizeGloboRegionais(await getJson([
+      "https://embed.bugoumods.com/?api=1&t=live&c=491,492",
+    ]));
+    if (regional.length) {
+      const categories = [
+        ...base.categories.filter((category) => category.id !== GLOBO_REGIONAIS_CATEGORY_ID),
+        { id: GLOBO_REGIONAIS_CATEGORY_ID, name: "Globo Regionais" },
+      ];
+      const existingIds = new Set(base.channels.map((channel) => channel.id));
+      return {
+        categories,
+        channels: [...base.channels, ...regional.filter((channel) => !existingIds.has(channel.id))],
+      };
+    }
+  } catch (error) {
+    console.warn("[Mega Canais] API Globo Regionais indisponível:", error);
+  }
+  return base;
+}
+
 export const fetchChannels = createServerFn({ method: "GET" }).handler(async () =>
-  cached("channels", 5 * 60 * 1000, async () =>
-    normalizeChannels(await getJson([`${BASE}/getcanais.json`, `${BASE}/channels`])),
-  ),
+  cached("channels", 5 * 60 * 1000, loadAllChannels),
 );
 export const fetchEvents = createServerFn({ method: "GET" }).handler(async () =>
   cached("events", 60 * 1000, async () => normalizeEvents(await getJson([`${BASE}/events`]))),
@@ -71,7 +93,7 @@ export const fetchEpg = createServerFn({ method: "GET" }).handler(async () =>
 // Shared server implementation: HTTP handlers must not call server-function RPC stubs.
 export async function loadRecommendationSchedule() {
   const [channels, epg] = await Promise.all([
-    cached("channels", 5 * 60 * 1000, async () => normalizeChannels(await getJson([`${BASE}/getcanais.json`, `${BASE}/channels`]))),
+    cached("channels", 5 * 60 * 1000, loadAllChannels),
     cached("epg", 10 * 60 * 1000, async () => normalizeEpg(await getJson([`${BASE}/epg_all`]))),
   ]);
   return { channels: channels.channels, epg };

@@ -96,3 +96,69 @@ export function normalizeEpg(raw: unknown): EpgMap {
   }
   return map;
 }
+
+
+// Identificador reservado para a categoria agregadora dos canais da API regional.
+export const GLOBO_REGIONAIS_CATEGORY_ID = -491;
+
+function safeHttpsUrl(value: unknown): string | undefined {
+  const candidate = str(value);
+  if (!candidate) return undefined;
+  try {
+    const parsed = new URL(candidate);
+    return parsed.protocol === "https:" ? parsed.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Normaliza o formato específico da API BugouMods e gera a URL do player
+ * V3D com os dados de cada canal (sem IDs, nomes ou imagens fixos de exemplos).
+ */
+export function normalizeGloboRegionais(raw: unknown): Channel[] {
+  const records = Array.isArray(raw)
+    ? raw
+    : isObj(raw) && Array.isArray(raw.channels)
+      ? raw.channels
+      : isObj(raw) && Array.isArray(raw.data)
+        ? raw.data
+        : isObj(raw) && raw.id !== undefined
+          ? [raw]
+          : [];
+
+  const channels: Channel[] = [];
+  const seen = new Set<string>();
+
+  for (const item of records) {
+    if (!isObj(item)) continue;
+    const id = str(String(item.id ?? ""));
+    const name = str(item.nome);
+    const image = safeHttpsUrl(item.capa);
+    const providerLink = safeHttpsUrl(item.link);
+    if (!id || !name || seen.has(id)) continue;
+    seen.add(id);
+
+    const player = new URL("https://v3d.bugoumods.com/");
+    player.searchParams.set("play", "1");
+    player.searchParams.set("type", "live_streams");
+    player.searchParams.set("id", id);
+    player.searchParams.set("name", name);
+    if (image) player.searchParams.set("img", image);
+    player.searchParams.set("back", "/tv?cat=491,492");
+    player.searchParams.set("sfpreview", "1");
+
+    channels.push({
+      id: `bugoumods-${id}`,
+      name,
+      image,
+      preview: image,
+      url: player.toString(),
+      categories: [GLOBO_REGIONAIS_CATEGORY_ID],
+      provider: "bugoumods",
+      providerUrl: providerLink,
+    });
+  }
+
+  return channels;
+}

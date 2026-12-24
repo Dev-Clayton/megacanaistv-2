@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Cast, ChevronLeft, ChevronRight, Maximize, Minimize, PlayCircle, RotateCw, TvMinimal, Unlock, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type Props = { src?: string | undefined; title: string; onPrev?: () => void; onNext?: () => void; mode?: "live" | "on-demand" };
+type Props = { src?: string | undefined; title: string; onPrev?: () => void; onNext?: () => void; mode?: "live" | "on-demand"; sandboxPopups?: boolean };
 
 type LegacyFullscreenElement = HTMLElement & {
   webkitRequestFullscreen?: () => Promise<void> | void;
@@ -30,7 +30,7 @@ function rotateEmbedTvSubdomain(src?: string): string | undefined {
   }
 }
 
-export function Player({ src, title, onPrev, onNext, mode = "live" }: Props) {
+export function Player({ src, title, onPrev, onNext, mode = "live", sandboxPopups = false }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const [nonce, setNonce] = useState(0);
   const [fs, setFs] = useState(false);
@@ -43,11 +43,6 @@ export function Player({ src, title, onPrev, onNext, mode = "live" }: Props) {
     setUnlocked(false);
     setShowCastHelp(false);
   }, [src]);
-
-  const unlock = () => {
-    window.open("https://uplcm.com/4/12057467", "_blank", "noopener,noreferrer");
-    setUnlocked(true);
-  };
 
   useEffect(() => {
     const legacyDoc = document as LegacyFullscreenDocument;
@@ -102,11 +97,15 @@ export function Player({ src, title, onPrev, onNext, mode = "live" }: Props) {
   };
 
   const big = fs || expanded;
+  const unlock = () => {
+    window.open("https://uplcm.com/4/12057467", "_blank", "noopener,noreferrer");
+    setUnlocked(true);
+  };
 
   return (
     <div ref={wrap} className={cn("flex flex-col bg-scrim", expanded && "fixed inset-0 z-50", !big && "overflow-hidden rounded-xl shadow-card")}>
       <div className={cn("relative w-full bg-scrim", big ? "flex-1" : "aspect-video")}>
-        {src && !unlocked ? (
+        {src && !sandboxPopups && !unlocked ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-scrim p-6 text-center">
             <TvMinimal className="size-12 text-primary" />
             <p className="text-lg font-bold">{mode === "live" ? `Assista ${title} ao vivo` : `Assista ${title}`}</p>
@@ -124,6 +123,7 @@ export function Player({ src, title, onPrev, onNext, mode = "live" }: Props) {
             title={`Player: ${title}`}
             className="absolute inset-0 size-full border-0"
             allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+            sandbox={sandboxPopups ? "allow-scripts allow-same-origin allow-forms allow-presentation" : undefined}
             allowFullScreen
             referrerPolicy="no-referrer"
           />
