@@ -133,7 +133,7 @@ const BUGOUMODS_CATEGORIES = [
   },
   {
     id: 80,
-    name: "Canais Record",
+    name: "Canais Record TV",
     endpoint: "https://embed.bugoumods.com/index.php?ajax=1&type=live_streams&cat=80",
     allowMissingPlayback: false,
     playerType: "live_streams",
@@ -215,7 +215,7 @@ async function loadAllChannels() {
 }
 
 export const fetchChannels = createServerFn({ method: "GET" }).handler(async () =>
-  cached("channels", millisecondsUntilDailyChannelRefresh(), loadAllChannels),
+  cached("channels-v2", millisecondsUntilDailyChannelRefresh(), loadAllChannels),
 );
 export const fetchSportsOption2 = createServerFn({ method: "GET" }).handler(async () =>
   cached("sports-option2", 60 * 1000, async () => normalizeSportsOption2(await getJson(["https://api.reidoscanais.love/sports/"]))),
