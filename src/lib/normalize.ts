@@ -103,6 +103,17 @@ export function normalizeEpg(raw: unknown): EpgMap {
 // Identificador reservado para a categoria agregadora dos canais da API regional.
 export const GLOBO_REGIONAIS_CATEGORY_ID = -491;
 
+function safeImageUrl(value: unknown): string | undefined {
+  const candidate = str(value);
+  if (!candidate) return undefined;
+  try {
+    const parsed = new URL(candidate);
+    return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.toString() : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function safeHttpsUrl(value: unknown): string | undefined {
   const candidate = str(value);
   if (!candidate) return undefined;
@@ -158,8 +169,10 @@ export function normalizeGloboRegionais(raw: unknown, categoryId = GLOBO_REGIONA
     const name = str(item.nome) ?? str(item.name) ?? str(item.title) ?? str(item.titulo);
     // Alguns provedores enviam a primeira chave vazia e a URL válida em outra.
     // Testa cada campo separadamente para não descartar um player válido por causa de "".
+    // BugouMods pode fornecer capas em HTTP (ex.: bbzap.xyz).
+    // Mantém a URL original para compor o parâmetro img do player externo.
     const image = [item.capa, item.image, item.logo, item.thumbnail, item.stream_icon, item.cover]
-      .map(safeHttpsUrl)
+      .map(safeImageUrl)
       .find((value): value is string => Boolean(value));
     const directPlaybackUrl = [item.link, item.url, item.stream_url, item.streamUrl, item.direct_source, item.stream_source]
       .map(safeHttpsUrl)
