@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
 import { GLOBO_REGIONAIS_CATEGORY_ID, normalizeChannels, normalizeEpg, normalizeEvents, normalizeGloboRegionais, normalizeSportsOption2 } from "./normalize";
 import ppvEsporte from "./pvpesporte.json";
+import appleTv from "./appletv.json";
 
 const BASE = "https://embedtv.my/api";
 
@@ -124,6 +125,30 @@ async function loadAllChannels() {
       preview: item.stream_icon || undefined,
       url: item.direct_source || undefined,
       categories: [ppvCategoryId],
+      provider: "bugoumods",
+      providerUrl: item.direct_source || undefined,
+    });
+    existingIds.add(id);
+  }
+
+  // Apple TV é mantido em um JSON versionado no próprio repositório.
+  const appleTvCategoryId = appleTv.category.id;
+  const appleTvCategoryIndex = categories.findIndex((item) => item.id === appleTvCategoryId);
+  if (appleTvCategoryIndex >= 0) {
+    categories[appleTvCategoryIndex] = { id: appleTvCategoryId, name: appleTv.category.name };
+  } else {
+    categories.push({ id: appleTvCategoryId, name: appleTv.category.name });
+  }
+  for (const item of appleTv.channels) {
+    const id = `apple-tv-${item.stream_id}`;
+    if (existingIds.has(id)) continue;
+    channels.push({
+      id,
+      name: item.name,
+      image: item.stream_icon || undefined,
+      preview: item.stream_icon || undefined,
+      url: item.direct_source || undefined,
+      categories: [appleTvCategoryId],
       provider: "bugoumods",
       providerUrl: item.direct_source || undefined,
     });
