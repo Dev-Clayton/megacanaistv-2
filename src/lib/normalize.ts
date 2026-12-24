@@ -116,7 +116,7 @@ function safeHttpsUrl(value: unknown): string | undefined {
  * Normaliza os canais regionais usando diretamente o link de reprodução
  * fornecido pela API. Nenhuma URL de player é montada manualmente.
  */
-export function normalizeGloboRegionais(raw: unknown): Channel[] {
+export function normalizeGloboRegionais(raw: unknown, categoryId = GLOBO_REGIONAIS_CATEGORY_ID, idNamespace = "bugoumods"): Channel[] {
   const records: Record<string, unknown>[] = [];
   const visited = new Set<object>();
   const wrapperKeys = new Set([
@@ -154,12 +154,12 @@ export function normalizeGloboRegionais(raw: unknown): Channel[] {
     if (!id || !name || !apiPlaybackUrl || seen.has(id)) continue;
     seen.add(id);
     channels.push({
-      id: `bugoumods-${id}`,
+      id: `${idNamespace}-${id}`,
       name,
       image,
       preview: image,
       url: apiPlaybackUrl,
-      categories: [GLOBO_REGIONAIS_CATEGORY_ID],
+      categories: [categoryId],
       provider: "bugoumods",
       providerUrl: apiPlaybackUrl,
     });
