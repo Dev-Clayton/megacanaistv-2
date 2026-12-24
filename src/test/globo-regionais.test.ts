@@ -10,7 +10,7 @@ describe("normalizeGloboRegionais", () => {
     categoria: "GLOBO CAPITAL",
   };
 
-  it("normalizes a single API record and builds a dynamic V3D player URL", () => {
+  it("normalizes a single API record and builds a dynamic embed player URL", () => {
     const [result] = normalizeGloboRegionais(channel);
     expect(result).toMatchObject({
       id: "bugoumods-5504706",
@@ -21,7 +21,7 @@ describe("normalizeGloboRegionais", () => {
       providerUrl: channel.link,
     });
     const player = new URL(result!.url!);
-    expect(player.hostname).toBe("v3d.bugoumods.com");
+    expect(player.hostname).toBe("embed.bugoumods.com");
     expect(player.searchParams.get("type")).toBe("live_streams");
     expect(player.searchParams.get("id")).toBe("5504706");
     expect(player.searchParams.get("name")).toBe(channel.nome);
