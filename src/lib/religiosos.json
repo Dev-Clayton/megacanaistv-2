@@ -1,0 +1,261 @@
+{
+  "category": {
+    "id": 14,
+    "name": "Religiosos"
+  },
+  "source_category_id": "14",
+  "channels": [
+    {
+      "stream_id": "5548414",
+      "name": "Boa Vontade TV Sd",
+      "stream_icon": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcvBPW4uYQbrtVDv2yDEDs-pDHzrBR21qt-g&s",
+      "direct_source": "",
+      "num": 27
+    },
+    {
+      "stream_id": "5548415",
+      "name": "Boa Vontade Hd",
+      "stream_icon": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcvBPW4uYQbrtVDv2yDEDs-pDHzrBR21qt-g&s",
+      "direct_source": "",
+      "num": 28
+    },
+    {
+      "stream_id": "5548417",
+      "name": "Canção Nova SD",
+      "stream_icon": "http://bbzap.xyz/images/qRRJdD2V8luQkpFk0nGhZlCtYIK1dSOjUnC4zVkIQu-8qL8xYxGpIbtcZCKcvdR5-OTxeu_RSPwSn-qc7JdDTKztYHCbXdj1tuu7XT125J4.png",
+      "direct_source": "",
+      "num": 29
+    },
+    {
+      "stream_id": "5548418",
+      "name": "Canção Nova HD",
+      "stream_icon": "http://bbzap.xyz/images/qRRJdD2V8luQkpFk0nGhZlCtYIK1dSOjUnC4zVkIQu-8qL8xYxGpIbtcZCKcvdR5-OTxeu_RSPwSn-qc7JdDTKztYHCbXdj1tuu7XT125J4.png",
+      "direct_source": "",
+      "num": 30
+    },
+    {
+      "stream_id": "5548419",
+      "name": "CNT HD",
+      "stream_icon": "http://bbzap.xyz/images/Ib7cBERF9FGea1YAUdY9L-cigHvLBrNifYjPOrTaaro.png",
+      "direct_source": "",
+      "num": 38
+    },
+    {
+      "stream_id": "5548420",
+      "name": "Igreja Mundial HD",
+      "stream_icon": "http://bbzap.xyz/images/gEOznkODkxtC-PyUTzi50kpWNsGntifKt9eK_21SH74QajbCG6iLu2cxd2KOeQyO3MOoF69ohrfOyiZxk7ifOmefZs-0U-CtonMJ7XtVjuQ.jpg",
+      "direct_source": "",
+      "num": 47
+    },
+    {
+      "stream_id": "5548421",
+      "name": "Igreja Universal HD",
+      "stream_icon": "http://bbzap.xyz/images/gEOznkODkxtC-PyUTzi50mlk5i9bHINf8_aKytrtTVVKTyhVbcIYlAqhsLZLWdQ1BD3cMQBIf7BRXJ6nJXG3pPa10pf0Z1OqNDtkR9hukSo.jpg",
+      "direct_source": "",
+      "num": 48
+    },
+    {
+      "stream_id": "5548423",
+      "name": "Rede Familia RFTV",
+      "stream_icon": "http://bbzap.xyz/images/pfQhkmpLabjU3W4T__927ZMr9keBkLZ_-Rhx71mgh9B1Vvq4vSZfQUiQnRI5xjZx.png",
+      "direct_source": "",
+      "num": 51
+    },
+    {
+      "stream_id": "5548424",
+      "name": "Rede Genesis HD",
+      "stream_icon": "http://bbzap.xyz/images/jKxYS8XF3mq24xljlaFrE_7PbfFf2411RA5LqgvphsRN8BJhNqgqrBF8RAoXU7WC6dZmM6BcQxRIyp5a3LTKsSSEo3siPUzR0mOa7PHxRI38FwXfMzXcisr_DbeDQBoSpQSzcNMvR1c9-1RzYP0F_V-DJzlD1fHEp76e0KCRZYJ73m0XjfVuFxKq0VT65Fci.png",
+      "direct_source": "",
+      "num": 52
+    },
+    {
+      "stream_id": "5548425",
+      "name": "Rede Gospel HD",
+      "stream_icon": "http://bbzap.xyz/images/pfQhkmpLabjU3W4T__927ZMr9keBkLZ_-Rhx71mgh9DNfnLOJtji4A06dNBaaKCA.png",
+      "direct_source": "",
+      "num": 53
+    },
+    {
+      "stream_id": "5548426",
+      "name": "Rede Mais Familia",
+      "stream_icon": "http://bbzap.xyz/images/pfQhkmpLabjU3W4T__927ZMr9keBkLZ_-Rhx71mgh9AyY1Zo0UFE3y_IV4H6jg9R.png",
+      "direct_source": "",
+      "num": 54
+    },
+    {
+      "stream_id": "5548427",
+      "name": "Rede Super HD",
+      "stream_icon": "http://bbzap.xyz/images/pfQhkmpLabjU3W4T__927ZMr9keBkLZ_-Rhx71mgh9C-b83nsidpGn5fg99sd5jK.png",
+      "direct_source": "",
+      "num": 55
+    },
+    {
+      "stream_id": "5548428",
+      "name": "Rede Vida HD",
+      "stream_icon": "http://bbzap.xyz/images/0SPlp5YoqjqVEqRxkPA7IU1TYzhuavwh9vNs7UbToj8VSuY4vZTZcbGqr8WO-Pv0ef0g0PtBeBQavwaCVNOCP_qwyJQPhQDBiNm-NKUkh-Y.png",
+      "direct_source": "",
+      "num": 56
+    },
+    {
+      "stream_id": "5548429",
+      "name": "RIT TV HD",
+      "stream_icon": "http://bbzap.xyz/images/hBD4tBnFjGDx3OlYzS2_alDey4dIhNt2FQjbBmcUfj6A9IlpP0i1CBEsFgJU8qV3bC7ndtoJBTqZHdg-NWwndJszn7YrcZ6HlmfTKom-jdg.png",
+      "direct_source": "",
+      "num": 57
+    },
+    {
+      "stream_id": "5548431",
+      "name": "TV Aparecida Fhd",
+      "stream_icon": "http://bbzap.xyz/images/WJBJJsO3-w0GQz3--yVkaOKqVUQCAd6chUs6FpwsZ8T6DvKREYxkP_PbAv3D7VQOpxfaXEPM9V0tkBnpehze1w.png",
+      "direct_source": "",
+      "num": 58
+    },
+    {
+      "stream_id": "5548432",
+      "name": "TV Evangelizar HD",
+      "stream_icon": "http://bbzap.xyz/images/pfQhkmpLabjU3W4T__927acNRgr0HEudGnwBtin73YipS9Ffa3L4EXOyj7VXZONL.png",
+      "direct_source": "",
+      "num": 59
+    },
+    {
+      "stream_id": "5548433",
+      "name": "TV Gideoes",
+      "stream_icon": "http://bbzap.xyz/images/WJBJJsO3-w0GQz3--yVkaLsVsNITnXsSVVfqSHSAXtNcDXrsIENJqwB3Ecv5ERyy.png",
+      "direct_source": "",
+      "num": 60
+    },
+    {
+      "stream_id": "5548438",
+      "name": "TV Novo Tempo FHD",
+      "stream_icon": "http://bbzap.xyz/images/WJBJJsO3-w0GQz3--yVkaFRaneNUmrustsb7u06_aGKRV7NdLl5s7jzo1HmxbSf5anfLfpskTs2SWEPB1TCkhg.png",
+      "direct_source": "",
+      "num": 61
+    },
+    {
+      "stream_id": "5548439",
+      "name": "TV Novo Tempo HD",
+      "stream_icon": "http://bbzap.xyz/images/WJBJJsO3-w0GQz3--yVkaFRaneNUmrustsb7u06_aGKRV7NdLl5s7jzo1HmxbSf5anfLfpskTs2SWEPB1TCkhg.png",
+      "direct_source": "",
+      "num": 62
+    },
+    {
+      "stream_id": "5548440",
+      "name": "TV Pai Eterno HD",
+      "stream_icon": "http://bbzap.xyz/images/WJBJJsO3-w0GQz3--yVkaAvMnvK-Hpj82MbfvUJ9UZojG7DcucZo0r_N2qmOA4Wz.png",
+      "direct_source": "",
+      "num": 63
+    },
+    {
+      "stream_id": "14944182",
+      "name": "Igreja Mundial SD",
+      "stream_icon": "https://od.lk/s/NzdfNTg1NjQyMDBf/impdtv.png",
+      "direct_source": "",
+      "num": 1496
+    },
+    {
+      "stream_id": "14944183",
+      "name": "Igreja Mundial SD",
+      "stream_icon": "https://od.lk/s/NzdfNTg1NjQyMDBf/impdtv.png",
+      "direct_source": "",
+      "num": 1497
+    },
+    {
+      "stream_id": "14944184",
+      "name": "Igreja Universal SD",
+      "stream_icon": "https://od.lk/s/NzdfNTg1NjQyMDJf/iurd.png",
+      "direct_source": "",
+      "num": 1498
+    },
+    {
+      "stream_id": "14944185",
+      "name": "Rede Gospel SD",
+      "stream_icon": "https://od.lk/s/NzdfNTg1NjQ0ODBf/redegospel.png",
+      "direct_source": "",
+      "num": 1499
+    },
+    {
+      "stream_id": "14944186",
+      "name": "Rede Gênesis SD",
+      "stream_icon": "https://od.lk/s/NzdfNTg1NjQ0Nzlf/redegenesis.png",
+      "direct_source": "",
+      "num": 1500
+    },
+    {
+      "stream_id": "14944187",
+      "name": "Rede Século 21 HD",
+      "stream_icon": "https://od.lk/s/NzdfNTg1NjQ1MDBf/rs21.png",
+      "direct_source": "",
+      "num": 1501
+    },
+    {
+      "stream_id": "14944188",
+      "name": "Rede Século 21 SD",
+      "stream_icon": "https://od.lk/s/NzdfNTg1NjQ1MDBf/rs21.png",
+      "direct_source": "",
+      "num": 1502
+    },
+    {
+      "stream_id": "14944189",
+      "name": "Rede Vida SD",
+      "stream_icon": "https://od.lk/s/NzdfNTg1NjQ0ODhf/redevida.png",
+      "direct_source": "",
+      "num": 1503
+    },
+    {
+      "stream_id": "14944190",
+      "name": "RIT TV SD",
+      "stream_icon": "https://od.lk/s/NzdfNTg1NjQ0OTRf/rit.png",
+      "direct_source": "",
+      "num": 1504
+    },
+    {
+      "stream_id": "14944191",
+      "name": "TV Aparecida HD",
+      "stream_icon": "https://od.lk/s/NzdfNTg1NjM4Nzhf/aparecidatv.png",
+      "direct_source": "",
+      "num": 1505
+    },
+    {
+      "stream_id": "14944192",
+      "name": "TV Aparecida SD",
+      "stream_icon": "https://od.lk/s/NzdfNTg1NjM4Nzhf/aparecidatv.png",
+      "direct_source": "",
+      "num": 1506
+    },
+    {
+      "stream_id": "14944193",
+      "name": "TV Evangelizar SD",
+      "stream_icon": "https://od.lk/s/NzdfNTg1NjQ2NjNf/tvevangelizar.png",
+      "direct_source": "",
+      "num": 1507
+    },
+    {
+      "stream_id": "14944194",
+      "name": "TV Novo Tempo SD",
+      "stream_icon": "https://od.lk/s/NzdfNTg1NjQyOTNf/novotempo.png",
+      "direct_source": "",
+      "num": 1508
+    },
+    {
+      "stream_id": "14944195",
+      "name": "TV Padre Cícero HD",
+      "stream_icon": "https://od.lk/s/NzdfNTg1NjQzMDlf/padrecicero.png",
+      "direct_source": "",
+      "num": 1509
+    },
+    {
+      "stream_id": "14944196",
+      "name": "TV Padre Cícero SD",
+      "stream_icon": "https://od.lk/s/NzdfNTg1NjQzMDlf/padrecicero.png",
+      "direct_source": "",
+      "num": 1510
+    },
+    {
+      "stream_id": "14944197",
+      "name": "TV Pai Eterno SD",
+      "stream_icon": "https://od.lk/s/NzdfNTg1NjQzMTJf/paieterno.png",
+      "direct_source": "",
+      "num": 1511
+    }
+  ]
+}
