@@ -1,0 +1,13 @@
+{
+  "product": "Mega Canais TV",
+  "version": "1.0.0",
+  "build": 202612241400,
+  "message": "Atualização do catálogo e melhorias de estabilidade.",
+  "mandatory": false,
+  "publishedAt": "2026-12-24T14:00:00-03:00",
+  "platforms": {
+    "web": { "updateMode": "reload", "url": "https://megacanaistv-2.lovable.app" },
+    "android": { "versionCode": 1, "downloadUrl": null, "notes": "Adicione a URL pública do APK quando o instalador estiver publicado." },
+    "windows": { "versionCode": 1, "downloadUrl": null, "notes": "Adicione a URL pública do EXE quando o instalador estiver publicado." }
+  }
+}
