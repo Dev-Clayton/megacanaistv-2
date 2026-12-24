@@ -44,7 +44,11 @@ async function getJson(urls: string[]): Promise<unknown> {
   for (const url of urls) {
     try {
       const res = await fetch(url, {
-        headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 MegaCanaisTV" },
+        headers: {
+          Accept: "application/json, text/plain, */*",
+          "User-Agent": "Mozilla/5.0 MegaCanaisTV",
+          "X-Requested-With": "XMLHttpRequest",
+        },
         signal: AbortSignal.timeout(15000),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -61,6 +65,11 @@ const BUGOUMODS_CATEGORIES = [
     id: 5200,
     name: "24h Desenhos",
     endpoint: "https://embed.bugoumods.com/?api=1&t=vod&c=all",
+  },
+  {
+    id: -14,
+    name: "Religiosos",
+    endpoint: "https://embed.bugoumods.com/index.php?ajax=1&type=live_streams&cat=14",
   },
 ] as const;
 
@@ -82,7 +91,10 @@ async function loadAllChannels() {
       }),
     ...BUGOUMODS_CATEGORIES.map(async (category) => {
       try {
-        const raw = await getJson([category.endpoint]);
+        const endpoint = category.id === -14
+          ? `${category.endpoint}&_t=${Date.now()}`
+          : category.endpoint;
+        const raw = await getJson([endpoint]);
         return { category, channels: normalizeGloboRegionais(raw, category.id, `bugoumods-${category.id}`) };
       } catch (error) {
         console.warn(`[Mega Canais] API ${category.name} indisponível:`, error);
@@ -124,7 +136,7 @@ async function loadAllChannels() {
 }
 
 export const fetchChannels = createServerFn({ method: "GET" }).handler(async () =>
-  cached("channels", 5 * 60 * 1000, loadAllChannels),
+  cached("channels", 10 * 60 * 1000, loadAllChannels),
 );
 export const fetchSportsOption2 = createServerFn({ method: "GET" }).handler(async () =>
   cached("sports-option2", 60 * 1000, async () => normalizeSportsOption2(await getJson(["https://api.reidoscanais.love/sports/"]))),
@@ -147,7 +159,7 @@ export const fetchEpg = createServerFn({ method: "GET" }).handler(async () =>
 // Shared server implementation: HTTP handlers must not call server-function RPC stubs.
 export async function loadRecommendationSchedule() {
   const [channels, epg] = await Promise.all([
-    cached("channels", 5 * 60 * 1000, loadAllChannels),
+    cached("channels", 10 * 60 * 1000, loadAllChannels),
     cached("epg", 10 * 60 * 1000, async () => normalizeEpg(await getJson([`${BASE}/epg_all`]))),
   ]);
   return { channels: channels.channels, categories: channels.categories, epg, scheduleAvailable: true };
