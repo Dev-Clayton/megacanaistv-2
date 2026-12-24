@@ -123,7 +123,9 @@ export function normalizeGloboRegionais(raw: unknown): Channel[] {
       ? raw.channels
       : isObj(raw) && Array.isArray(raw.data)
         ? raw.data
-        : [];
+        : isObj(raw) && raw.id !== undefined
+          ? [raw]
+          : [];
 
   const channels: Channel[] = [];
   const seen = new Set<string>();
