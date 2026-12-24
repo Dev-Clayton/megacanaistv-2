@@ -114,7 +114,7 @@ function safeHttpsUrl(value: unknown): string | undefined {
 
 /**
  * Normaliza o formato específico da API BugouMods e gera a URL do player
- * V3D com os dados de cada canal (sem IDs, nomes ou imagens fixos de exemplos).
+ * embed com os dados de cada canal (sem IDs, nomes ou imagens fixos de exemplos).
  */
 export function normalizeGloboRegionais(raw: unknown): Channel[] {
   // A API pode devolver uma lista simples, um envelope (data/channels) ou
@@ -180,7 +180,7 @@ export function normalizeGloboRegionais(raw: unknown): Channel[] {
     if (seen.has(id)) continue;
     seen.add(id);
 
-    const player = new URL("https://v3d.bugoumods.com/");
+    const player = new URL("https://embed.bugoumods.com/");
     player.searchParams.set("play", "1");
     player.searchParams.set("type", "live_streams");
     player.searchParams.set("id", id);
