@@ -123,20 +123,39 @@ async function readSeriesList(kind: Exclude<CatalogKind, "movie">, enrich = true
   return enriched;
 }
 
+function collectMovieGroups(raw: unknown): Array<[string, unknown[]]> {
+  let payload = raw;
+  if (typeof payload === "string") {
+    try { payload = JSON.parse(payload); } catch { throw new Error("A API BugouMods retornou texto que não é JSON válido."); }
+  }
+  if (Array.isArray(payload)) {
+    return [["Filmes", payload]];
+  }
+  if (!object(payload)) return [];
+
+  // Algumas respostas encapsulam o catálogo em data, results, items ou categories.
+  for (const key of ["data", "results", "items", "categories", "categorias", "vod"]) {
+    const nested = payload[key];
+    if (Array.isArray(nested)) return [["Filmes", nested]];
+    if (object(nested)) return Object.entries(nested).filter((entry): entry is [string, unknown[]] => Array.isArray(entry[1]));
+  }
+  return Object.entries(payload).filter((entry): entry is [string, unknown[]] => Array.isArray(entry[1]));
+}
+
 async function readMovies(): Promise<CatalogItem[]> {
   const raw = await getJson("https://embed.bugoumods.com/?api=1&t=vod&c=all");
-  if (!object(raw)) throw new Error("A API BugouMods não retornou um catálogo de filmes válido.");
+  const groups = collectMovieGroups(raw);
+  if (!groups.length) throw new Error("A API BugouMods não retornou categorias de filmes reconhecíveis.");
 
   const items: CatalogItem[] = [];
   const seen = new Set<string>();
-  for (const [category, values] of Object.entries(raw)) {
-    if (!Array.isArray(values)) continue;
+  for (const [groupName, values] of groups) {
     for (const value of values) {
       if (!object(value)) continue;
-      const id = String(value["id"] ?? "").trim();
-      const title = safeText(value["nome"]) ?? safeText(value["name"]);
-      const playerUrl = safeText(value["link"]);
-      if (!/^\d+$/.test(id) || !title || !playerUrl || seen.has(id)) continue;
+      const id = String(value["id"] ?? value["stream_id"] ?? "").trim();
+      const title = safeText(value["nome"]) ?? safeText(value["name"]) ?? safeText(value["title"]);
+      const playerUrl = safeText(value["link"]) ?? safeText(value["url"]) ?? safeText(value["direct_source"]);
+      if (!/^\\d+$/.test(id) || !title || !playerUrl || seen.has(id)) continue;
       let parsedPlayer: URL;
       try {
         parsedPlayer = new URL(playerUrl);
@@ -144,7 +163,7 @@ async function readMovies(): Promise<CatalogItem[]> {
       } catch {
         continue;
       }
-      const poster = safeText(value["capa"]);
+      const poster = safeText(value["capa"]) ?? safeText(value["stream_icon"]) ?? safeText(value["image"]);
       let safePoster: string | undefined;
       if (poster) {
         try {
@@ -152,18 +171,12 @@ async function readMovies(): Promise<CatalogItem[]> {
           if (parsedPoster.protocol === "https:" || parsedPoster.protocol === "http:") safePoster = parsedPoster.href;
         } catch { /* capa inválida: mantém o card sem imagem */ }
       }
+      const category = safeText(value["categoria"]) ?? safeText(value["category"]) ?? safeText(value["category_name"]) ?? groupName;
       seen.add(id);
-      items.push({
-        id,
-        title,
-        poster: safePoster,
-        kind: "movie",
-        category: safeText(value["categoria"]) ?? category,
-        playerUrl: parsedPlayer.href,
-      });
+      items.push({ id, title, poster: safePoster, kind: "movie", category, playerUrl: parsedPlayer.href });
     }
   }
-  if (!items.length) throw new Error("A API BugouMods não retornou filmes com ID, nome e link de reprodução válidos.");
+  if (!items.length) throw new Error("A API BugouMods retornou dados, mas nenhum filme possui ID, nome e link válidos.");
   return items;
 }
 
