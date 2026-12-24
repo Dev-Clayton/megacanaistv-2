@@ -56,28 +56,72 @@ async function getJson(urls: string[]): Promise<unknown> {
   throw new Error(`Falha ao conectar à API (${String((lastErr as Error)?.message ?? lastErr)})`);
 }
 
+const BUGOUMODS_CATEGORIES = [
+  { id: 5197, name: "24h Anime" },
+  { id: 5199, name: "24h Doramas" },
+  { id: 5200, name: "24h Desenhos" },
+] as const;
+
 async function loadAllChannels() {
   const base = normalizeChannels(await getJson([`${BASE}/getcanais.json`, `${BASE}/channels`]));
-  // A fonte regional é opcional: sua indisponibilidade não derruba os canais existentes.
+  const categories = [...base.categories];
+  const channels = [...base.channels];
+  const existingIds = new Set(channels.map((channel) => channel.id));
+
+  // Mantém a integração Globo Regionais existente.
   try {
     const regional = normalizeGloboRegionais(await getJson([
       "https://embed.bugoumods.com/?api=1&t=live&c=491,492",
     ]));
     if (regional.length) {
-      const categories = [
-        ...base.categories.filter((category) => category.id !== GLOBO_REGIONAIS_CATEGORY_ID),
-        { id: GLOBO_REGIONAIS_CATEGORY_ID, name: "Globo Regionais" },
-      ];
-      const existingIds = new Set(base.channels.map((channel) => channel.id));
-      return {
-        categories,
-        channels: [...base.channels, ...regional.filter((channel) => !existingIds.has(channel.id))],
-      };
+      const regionalIds = new Set(regional.map((channel) => channel.id));
+      for (let i = categories.length - 1; i >= 0; i--) {
+        if (categories[i]?.id === GLOBO_REGIONAIS_CATEGORY_ID) categories.splice(i, 1);
+      }
+      categories.push({ id: GLOBO_REGIONAIS_CATEGORY_ID, name: "Globo Regionais" });
+      for (const channel of regional) {
+        if (!existingIds.has(channel.id)) {
+          channels.push(channel);
+          existingIds.add(channel.id);
+        }
+      }
     }
   } catch (error) {
     console.warn("[Mega Canais] API Globo Regionais indisponível:", error);
   }
-  return base;
+
+  // Cada categoria 24h é consultada de forma independente para que a falha
+  // de um endpoint não impeça a exibição das outras categorias nem do catálogo base.
+  const results = await Promise.all(BUGOUMODS_CATEGORIES.map(async (category) => {
+    try {
+      const endpoint = new URL("https://embed.bugoumods.com/index.php");
+      endpoint.searchParams.set("ajax", "1");
+      endpoint.searchParams.set("type", "live_streams");
+      endpoint.searchParams.set("cat", String(category.id));
+      endpoint.searchParams.set("_t", String(Date.now()));
+      const raw = await getJson([endpoint.toString()]);
+      const normalized = normalizeGloboRegionais(raw, category.id, `bugoumods-${category.id}`);
+      return { category, channels: normalized };
+    } catch (error) {
+      console.warn(`[Mega Canais] API ${category.name} indisponível:`, error);
+      return { category, channels: [] };
+    }
+  }));
+
+  for (const { category, channels: categoryChannels } of results) {
+    // A categoria só aparece quando a API realmente devolve canais válidos.
+    if (!categoryChannels.length) continue;
+    if (!categories.some((item) => item.id === category.id)) {
+      categories.push({ id: category.id, name: category.name });
+    }
+    for (const channel of categoryChannels) {
+      if (existingIds.has(channel.id)) continue;
+      channels.push(channel);
+      existingIds.add(channel.id);
+    }
+  }
+
+  return { categories, channels };
 }
 
 export const fetchChannels = createServerFn({ method: "GET" }).handler(async () =>
