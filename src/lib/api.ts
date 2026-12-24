@@ -107,6 +107,7 @@ const BUGOUMODS_CATEGORIES = [
     id: 5197,
     name: "24H Anime",
     endpoint: "https://embed.bugoumods.com/index.php?ajax=1&type=live_streams&cat=5197",
+    allowMissingPlayback: false,
     playerType: "live_streams",
   },
 ] as const;
