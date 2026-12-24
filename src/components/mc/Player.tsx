@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Cast, ChevronLeft, ChevronRight, Maximize, Minimize, PlayCircle, RotateCw, TvMinimal, X } from "lucide-react";
+import { Cast, ChevronLeft, ChevronRight, Maximize, Minimize, PlayCircle, RotateCw, TvMinimal, Unlock, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Props = { src?: string | undefined; title: string; onPrev?: () => void; onNext?: () => void; mode?: "live" | "on-demand"; sandboxPopups?: boolean };
@@ -35,10 +35,12 @@ export function Player({ src, title, onPrev, onNext, mode = "live", sandboxPopup
   const [nonce, setNonce] = useState(0);
   const [fs, setFs] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
   const [showCastHelp, setShowCastHelp] = useState(false);
   const playerSrc = rotateEmbedTvSubdomain(src);
 
   useEffect(() => {
+    setUnlocked(false);
     setShowCastHelp(false);
   }, [src]);
 
@@ -95,11 +97,26 @@ export function Player({ src, title, onPrev, onNext, mode = "live", sandboxPopup
   };
 
   const big = fs || expanded;
+  const unlock = () => {
+    window.open("https://uplcm.com/4/12057467", "_blank", "noopener,noreferrer");
+    setUnlocked(true);
+  };
 
   return (
     <div ref={wrap} className={cn("flex flex-col bg-scrim", expanded && "fixed inset-0 z-50", !big && "overflow-hidden rounded-xl shadow-card")}>
       <div className={cn("relative w-full bg-scrim", big ? "flex-1" : "aspect-video")}>
-        {src ? (
+        {src && !sandboxPopups && !unlocked ? (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-scrim p-6 text-center">
+            <TvMinimal className="size-12 text-primary" />
+            <p className="text-lg font-bold">{mode === "live" ? `Assista ${title} ao vivo` : `Assista ${title}`}</p>
+            <p className="max-w-sm text-sm text-muted-foreground">
+              Para liberar o player, clique no botão abaixo. Um link será aberto em uma nova aba e o conteúdo será liberado aqui.
+            </p>
+            <button onClick={unlock} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-8 py-3 font-bold text-primary-foreground shadow-glow transition hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-ring">
+              <Unlock className="size-5" /> Liberar acesso
+            </button>
+          </div>
+        ) : src ? (
           <iframe
             key={`${src}-${nonce}`}
             src={playerSrc}
@@ -109,8 +126,7 @@ export function Player({ src, title, onPrev, onNext, mode = "live", sandboxPopup
             sandbox={sandboxPopups ? "allow-scripts allow-same-origin allow-forms allow-presentation" : undefined}
             allowFullScreen
             referrerPolicy="no-referrer"
-          />
-        ) : (
+          />        ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center">
             <TvMinimal className="size-10 text-muted-foreground" />
             <p className="font-semibold">Transmissão indisponível</p>
