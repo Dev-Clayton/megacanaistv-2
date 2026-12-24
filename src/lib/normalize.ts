@@ -113,21 +113,16 @@ function safeHttpsUrl(value: unknown): string | undefined {
 }
 
 /**
- * Normaliza o formato específico da API BugouMods e gera a URL do player
- * embed com os dados de cada canal (sem IDs, nomes ou imagens fixos de exemplos).
+ * Normaliza os canais regionais usando diretamente o link de reprodução
+ * fornecido pela API. Nenhuma URL de player é montada manualmente.
  */
 export function normalizeGloboRegionais(raw: unknown): Channel[] {
-  // A API pode devolver uma lista simples, um envelope (data/channels) ou
-  // grupos nomeados como "GLOBO CAPITAL": [...], "GLOBO INTERIOR": [...].
-  // Percorremos somente estruturas de catálogo e nunca tratamos metadados
-  // arbitrários como canais.
   const records: Record<string, unknown>[] = [];
   const visited = new Set<object>();
   const wrapperKeys = new Set([
     "channels", "channel", "canais", "canal", "data", "result", "results",
     "items", "list", "lista", "categorias", "categories", "groups", "grupos",
   ]);
-
   const isChannelRecord = (value: unknown): value is Record<string, unknown> => {
     if (!isObj(value)) return false;
     const id = value.id ?? value.channel_id ?? value.channelId;
@@ -135,72 +130,40 @@ export function normalizeGloboRegionais(raw: unknown): Channel[] {
     return id !== undefined && id !== null && String(id).trim() !== "" &&
       typeof name === "string" && name.trim() !== "";
   };
-
   const visit = (value: unknown): void => {
-    if (Array.isArray(value)) {
-      for (const entry of value) visit(entry);
-      return;
-    }
+    if (Array.isArray(value)) { for (const entry of value) visit(entry); return; }
     if (!isObj(value) || visited.has(value)) return;
     visited.add(value);
-
-    if (isChannelRecord(value)) {
-      records.push(value);
-      return;
-    }
-
-    // Envelopes e grupos explícitos da API.
+    if (isChannelRecord(value)) { records.push(value); return; }
     for (const [key, child] of Object.entries(value)) {
       const normalizedKey = key.toLowerCase();
-      if (wrapperKeys.has(normalizedKey) || Array.isArray(child)) {
-        visit(child);
-      } else if (isObj(child) && (
-        wrapperKeys.has(normalizedKey) ||
-        /^(globo|regional|capital|interior|sul|norte|nordeste|sudeste|centro.?oeste)/i.test(key)
-      )) {
-        visit(child);
-      }
+      if (wrapperKeys.has(normalizedKey) || Array.isArray(child)) visit(child);
+      else if (isObj(child) && /^(globo|regional|capital|interior|sul|norte|nordeste|sudeste|centro.?oeste)/i.test(key)) visit(child);
     }
   };
-
   visit(raw);
 
   const channels: Channel[] = [];
   const seen = new Set<string>();
-
   for (const item of records) {
     const rawId = item.id ?? item.channel_id ?? item.channelId;
     const id = str(String(rawId ?? ""));
     const name = str(item.nome) ?? str(item.name) ?? str(item.title) ?? str(item.titulo);
     const image = safeHttpsUrl(item.capa ?? item.image ?? item.logo ?? item.thumbnail);
-    const providerLink = safeHttpsUrl(item.link ?? item.url ?? item.stream_url ?? item.streamUrl);
-    if (!id || !name) continue;
-
-    // IDs podem se repetir entre grupos; a primeira ocorrência é mantida.
-    if (seen.has(id)) continue;
+    const apiPlaybackUrl = safeHttpsUrl(item.link ?? item.url ?? item.stream_url ?? item.streamUrl);
+    if (!id || !name || !apiPlaybackUrl || seen.has(id)) continue;
     seen.add(id);
-
-    const player = new URL("https://embed.bugoumods.com/");
-    player.searchParams.set("play", "1");
-    player.searchParams.set("type", "live_streams");
-    player.searchParams.set("id", id);
-    player.searchParams.set("name", name);
-    if (image) player.searchParams.set("img", image);
-    player.searchParams.set("back", "/tv?cat=491,492");
-    player.searchParams.set("sfpreview", "1");
-
     channels.push({
       id: `bugoumods-${id}`,
       name,
       image,
       preview: image,
-      url: player.toString(),
+      url: apiPlaybackUrl,
       categories: [GLOBO_REGIONAIS_CATEGORY_ID],
       provider: "bugoumods",
-      providerUrl: providerLink,
+      providerUrl: apiPlaybackUrl,
     });
   }
-
   return channels;
 }
 
