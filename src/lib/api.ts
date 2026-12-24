@@ -132,6 +132,13 @@ const BUGOUMODS_CATEGORIES = [
     playerType: "live_streams",
   },
   {
+    id: 8,
+    name: "Canais PPV",
+    endpoint: "https://embed.bugoumods.com/index.php?ajax=1&type=live_streams&cat=8",
+    allowMissingPlayback: false,
+    playerType: "live_streams",
+  },
+  {
     id: 80,
     name: "Canais Record TV",
     endpoint: "https://embed.bugoumods.com/index.php?ajax=1&type=live_streams&cat=80",
@@ -215,7 +222,7 @@ async function loadAllChannels() {
 }
 
 export const fetchChannels = createServerFn({ method: "GET" }).handler(async () =>
-  cached("channels-v2", millisecondsUntilDailyChannelRefresh(), loadAllChannels),
+  cached("channels-v3", millisecondsUntilDailyChannelRefresh(), loadAllChannels),
 );
 export const fetchSportsOption2 = createServerFn({ method: "GET" }).handler(async () =>
   cached("sports-option2", 60 * 1000, async () => normalizeSportsOption2(await getJson(["https://api.reidoscanais.love/sports/"]))),
@@ -238,7 +245,7 @@ export const fetchEpg = createServerFn({ method: "GET" }).handler(async () =>
 // Shared server implementation: HTTP handlers must not call server-function RPC stubs.
 export async function loadRecommendationSchedule() {
   const [channels, epg] = await Promise.all([
-    cached("channels-v2", millisecondsUntilDailyChannelRefresh(), loadAllChannels),
+    cached("channels-v3", millisecondsUntilDailyChannelRefresh(), loadAllChannels),
     cached("epg", 10 * 60 * 1000, async () => normalizeEpg(await getJson([`${BASE}/epg_all`]))),
   ]);
   return { channels: channels.channels, categories: channels.categories, epg, scheduleAvailable: true };
