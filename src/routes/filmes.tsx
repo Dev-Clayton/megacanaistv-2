@@ -28,7 +28,7 @@ function MoviesPage() {
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0" role="tablist" aria-label="Categorias de filmes">
         {categories.map((name) => <button key={name} type="button" role="tab" aria-selected={category === name} onClick={() => setCategory(name)} className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition ${category === name ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-accent"}`}>{name}</button>)}
       </div>
-      {list.length ? <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">{list.map((item) => <CatalogCard key={item.id} item={item} to="/filme/$id" />)}</div> : <EmptyState title="Nenhum filme encontrado" text="Tente pesquisar por outro título ou categoria." />}
+      {list.length ? <div className="mc-catalog-grid grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">{list.map((item) => <CatalogCard key={item.id} item={item} to="/filme/$id" />)}</div> : <EmptyState title="Nenhum filme encontrado" text="Tente pesquisar por outro título ou categoria." />}
     </div>
   );
 }
