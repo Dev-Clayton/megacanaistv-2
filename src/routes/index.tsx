@@ -82,10 +82,15 @@ function Home() {
 
       {data.categories.filter((cat) => cat.id !== 0).map((cat) => {
         const list = data.channels.filter((c) => c.categories.includes(cat.id));
-        if (!list.length) return null;
         return (
           <Carousel key={cat.id} title={cat.name} to={<Link to="/canais" search={{ cat: cat.id }} className="text-sm font-semibold text-primary">Ver tudo</Link>}>
-            {list.map((c) => <ChannelCard key={c.id} channel={c} className={carouselItem} />)}
+            {list.length > 0 ? (
+              list.map((c) => <ChannelCard key={c.id} channel={c} className={carouselItem} />)
+            ) : (
+              <div className="flex min-h-28 w-full items-center rounded-xl border border-dashed bg-card/50 px-5 text-sm text-muted-foreground">
+                Conteúdo desta categoria está sendo carregado. Acesse novamente em instantes.
+              </div>
+            )}
           </Carousel>
         );
       })}
