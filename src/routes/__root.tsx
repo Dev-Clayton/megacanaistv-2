@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import compatCss from "../compat.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header, Footer } from "@/components/mc/Layout";
+import { AppUpdateNotice } from "@/components/mc/AppUpdateNotice";
 
 function NotFoundComponent() {
   return (
@@ -150,6 +151,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <div className="mc-tv-safe flex min-h-screen flex-col">
         <Header />
+        <AppUpdateNotice />
         <main className="mc-tv-safe flex-1">
           <Outlet />
         </main>
