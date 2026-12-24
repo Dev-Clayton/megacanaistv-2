@@ -57,8 +57,6 @@ async function getJson(urls: string[]): Promise<unknown> {
 }
 
 const BUGOUMODS_CATEGORIES = [
-  { id: 5197, name: "24h Anime" },
-  { id: 5199, name: "24h Doramas" },
   { id: 5200, name: "24h Desenhos" },
 ] as const;
 
