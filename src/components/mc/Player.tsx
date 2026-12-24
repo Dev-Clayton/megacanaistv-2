@@ -15,21 +15,6 @@ type LegacyFullscreenDocument = Document & {
 
 const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-secondary px-3 text-sm font-semibold transition hover:bg-accent focus:outline-none focus:ring-2 focus:ring-ring";
 
-// Troca somente o subdomínio de embedtv.my; mantém protocolo, caminho, query e fragmento.
-function rotateEmbedTvSubdomain(src?: string): string | undefined {
-  if (!src) return src;
-  try {
-    const url = new URL(src);
-    const suffix = ".embedtv.my";
-    if (!url.hostname.toLowerCase().endsWith(suffix)) return src;
-    const token = Math.random().toString(36).slice(2, 12);
-    url.hostname = `${token}${suffix}`;
-    return url.toString();
-  } catch {
-    return src;
-  }
-}
-
 export function Player({ src, title, onPrev, onNext, mode = "live", sandboxPopups = false }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const [nonce, setNonce] = useState(0);
@@ -37,7 +22,7 @@ export function Player({ src, title, onPrev, onNext, mode = "live", sandboxPopup
   const [expanded, setExpanded] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
   const [showCastHelp, setShowCastHelp] = useState(false);
-  const playerSrc = rotateEmbedTvSubdomain(src);
+  // Usa exatamente a URL retornada pela API; não inventa subdomínios de player.\n  const playerSrc = src;
   // Links servidos pela BugouMods sempre exigem clique de liberação,
   // inclusive quando o iframe usa sandboxPopups.
   const isBugouModsPlayer = (() => {
