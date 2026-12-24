@@ -1,0 +1,61 @@
+{
+  "category": {
+    "id": 5210,
+    "name": "Apple TV"
+  },
+  "source_category_id": "5210",
+  "channels": [
+    {
+      "stream_id": "5504468",
+      "name": "Apple TV 01",
+      "stream_icon": "http://bbzap.xyz/images/rUzyN-ZifRMeMtRYkRpmCiixSUnTTd_7VvgQndclfs_TFxaE2HD00ESXNnn6G8Po.png",
+      "epg_channel_id": "",
+      "category_id": "5210",
+      "num": 8,
+      "container_extension": "ts",
+      "stream_type": "live",
+      "direct_source": "",
+      "custom_sid": "",
+      "added": ""
+    },
+    {
+      "stream_id": "5504469",
+      "name": "Apple TV 02",
+      "stream_icon": "http://bbzap.xyz/images/rUzyN-ZifRMeMtRYkRpmCiixSUnTTd_7VvgQndclfs_TFxaE2HD00ESXNnn6G8Po.png",
+      "epg_channel_id": "",
+      "category_id": "5210",
+      "num": 9,
+      "container_extension": "ts",
+      "stream_type": "live",
+      "direct_source": "",
+      "custom_sid": "",
+      "added": ""
+    },
+    {
+      "stream_id": "5504470",
+      "name": "Apple TV 03",
+      "stream_icon": "http://bbzap.xyz/images/rUzyN-ZifRMeMtRYkRpmCiixSUnTTd_7VvgQndclfs_TFxaE2HD00ESXNnn6G8Po.png",
+      "epg_channel_id": "",
+      "category_id": "5210",
+      "num": 10,
+      "container_extension": "ts",
+      "stream_type": "live",
+      "direct_source": "",
+      "custom_sid": "",
+      "added": ""
+    },
+    {
+      "stream_id": "5504471",
+      "name": "Apple TV 04",
+      "stream_icon": "http://bbzap.xyz/images/rUzyN-ZifRMeMtRYkRpmCiixSUnTTd_7VvgQndclfs_TFxaE2HD00ESXNnn6G8Po.png",
+      "epg_channel_id": "",
+      "category_id": "5210",
+      "num": 11,
+      "container_extension": "ts",
+      "stream_type": "live",
+      "direct_source": "",
+      "custom_sid": "",
+      "added": ""
+    }
+  ]
+}
