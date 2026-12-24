@@ -13,7 +13,7 @@ export function CatalogCard({ item, to, search }: { item: CatalogItem; to: "/fil
         <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground"><Play className="size-3 fill-current" /> Assistir</span>
         {typeof item.rating === "number" && item.rating > 0 && <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-1 text-xs font-bold text-white"><Star className="size-3 fill-current text-yellow-400" /> {item.rating.toFixed(1)}</span>}
       </div>
-      <div className="space-y-1 p-3"><h3 className="line-clamp-2 min-h-10 text-sm font-bold leading-snug">{item.title}</h3><p className="text-xs text-muted-foreground">{item.year ?? "Catálogo TMDB"} · TMDB</p></div>
+      <div className="space-y-1 p-3"><h3 className="line-clamp-2 min-h-10 text-sm font-bold leading-snug">{item.title}</h3><p className="text-xs text-muted-foreground">{item.year ?? item.category ?? "Catálogo"}</p></div>
     </Link>
   );
 }
