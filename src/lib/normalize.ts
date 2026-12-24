@@ -119,10 +119,9 @@ function safeHttpsUrl(value: unknown): string | undefined {
 export function normalizeGloboRegionais(raw: unknown, categoryId = GLOBO_REGIONAIS_CATEGORY_ID, idNamespace = "bugoumods"): Channel[] {
   const records: Record<string, unknown>[] = [];
   const visited = new Set<object>();
-  const wrapperKeys = new Set([
-    "channels", "channel", "canais", "canal", "data", "result", "results",
-    "items", "list", "lista", "categorias", "categories", "groups", "grupos",
-  ]);
+  // A API BugouMods pode envolver os registros em diferentes níveis
+  // (data, results, streams, vod_streams, live_streams etc.). Percorre
+  // todos os objetos/arrays até localizar registros com id, nome e link.
   const isChannelRecord = (value: unknown): value is Record<string, unknown> => {
     if (!isObj(value)) return false;
     const id = value.id ?? value.channel_id ?? value.channelId;
@@ -131,14 +130,20 @@ export function normalizeGloboRegionais(raw: unknown, categoryId = GLOBO_REGIONA
       typeof name === "string" && name.trim() !== "";
   };
   const visit = (value: unknown): void => {
-    if (Array.isArray(value)) { for (const entry of value) visit(entry); return; }
+    if (Array.isArray(value)) {
+      for (const entry of value) visit(entry);
+      return;
+    }
     if (!isObj(value) || visited.has(value)) return;
     visited.add(value);
-    if (isChannelRecord(value)) { records.push(value); return; }
-    for (const [key, child] of Object.entries(value)) {
-      const normalizedKey = key.toLowerCase();
-      if (wrapperKeys.has(normalizedKey) || Array.isArray(child)) visit(child);
-      else if (isObj(child) && /^(globo|regional|capital|interior|sul|norte|nordeste|sudeste|centro.?oeste)/i.test(key)) visit(child);
+    if (isChannelRecord(value)) {
+      records.push(value);
+      return;
+    }
+    // Não limita os nomes dos contêineres: a API pode mudar a chave externa
+    // sem mudar os campos dos itens (id, nome, capa e link).
+    for (const child of Object.values(value)) {
+      if (Array.isArray(child) || isObj(child)) visit(child);
     }
   };
   visit(raw);
