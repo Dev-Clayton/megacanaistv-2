@@ -118,6 +118,13 @@ const BUGOUMODS_CATEGORIES = [
     playerType: "live_streams",
   },
   {
+    id: 5621,
+    name: "24H Programas TV",
+    endpoint: "https://embed.bugoumods.com/index.php?ajax=1&type=live_streams&cat=5621",
+    allowMissingPlayback: false,
+    playerType: "live_streams",
+  },
+  {
     id: 5623,
     name: "Canais de Portugal",
     endpoint: "https://embed.bugoumods.com/index.php?ajax=1&type=live_streams&cat=5623",
