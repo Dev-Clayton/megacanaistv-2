@@ -58,6 +58,11 @@ async function getJson(urls: string[]): Promise<unknown> {
 
 const BUGOUMODS_CATEGORIES = [
   {
+    id: 5197,
+    name: "24h Animes",
+    endpoint: "https://embed.bugoumods.com/index.php?ajax=1&type=live_streams&cat=5197&_t=1798089754349",
+  },
+  {
     id: 5200,
     name: "24h Desenhos",
     endpoint: "https://embed.bugoumods.com/?api=1&t=vod&c=all",
