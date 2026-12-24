@@ -74,7 +74,6 @@ async function loadAllChannels() {
       "https://embed.bugoumods.com/?api=1&t=live&c=491,492",
     ]));
     if (regional.length) {
-      const regionalIds = new Set(regional.map((channel) => channel.id));
       for (let i = categories.length - 1; i >= 0; i--) {
         if (categories[i]?.id === GLOBO_REGIONAIS_CATEGORY_ID) categories.splice(i, 1);
       }
