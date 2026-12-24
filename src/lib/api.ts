@@ -1,9 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { queryOptions } from "@tanstack/react-query";
 import { GLOBO_REGIONAIS_CATEGORY_ID, normalizeChannels, normalizeEpg, normalizeEvents, normalizeGloboRegionais, normalizeSportsOption2 } from "./normalize";
-import ppvEsporte from "./pvpesporte.json";
-import appleTv from "./appletv.json";
-import religiosos from "./religiosos.json";
 
 const BASE = "https://embedtv.my/api";
 
@@ -109,78 +106,6 @@ async function loadAllChannels() {
       channels.push(channel);
       existingIds.add(channel.id);
     }
-  }
-
-  // PPV ESPORTE é carregado do catálogo versionado no próprio repositório.
-  const ppvCategoryId = ppvEsporte.category.id;
-  if (!categories.some((item) => item.id === ppvCategoryId)) {
-    categories.push({ id: ppvCategoryId, name: ppvEsporte.category.name });
-  }
-  for (const item of ppvEsporte.channels) {
-    const id = `ppv-${item.stream_id}`;
-    if (existingIds.has(id)) continue;
-    channels.push({
-      id,
-      streamId: String(item.stream_id),
-      name: item.name,
-      image: item.stream_icon || undefined,
-      preview: item.stream_icon || undefined,
-      url: item.direct_source || undefined,
-      categories: [ppvCategoryId],
-      provider: "bugoumods",
-      providerUrl: item.direct_source || undefined,
-    });
-    existingIds.add(id);
-  }
-
-  // Apple TV é mantido em um JSON versionado no próprio repositório.
-  const appleTvCategoryId = appleTv.category.id;
-  const appleTvCategoryIndex = categories.findIndex((item) => item.id === appleTvCategoryId);
-  if (appleTvCategoryIndex >= 0) {
-    categories[appleTvCategoryIndex] = { id: appleTvCategoryId, name: appleTv.category.name };
-  } else {
-    categories.push({ id: appleTvCategoryId, name: appleTv.category.name });
-  }
-  for (const item of appleTv.channels) {
-    const id = `apple-tv-${item.stream_id}`;
-    if (existingIds.has(id)) continue;
-    channels.push({
-      id,
-      streamId: String(item.stream_id),
-      name: item.name,
-      image: item.stream_icon || undefined,
-      preview: item.stream_icon || undefined,
-      url: item.direct_source || undefined,
-      categories: [appleTvCategoryId],
-      provider: "bugoumods",
-      providerUrl: item.direct_source || undefined,
-    });
-    existingIds.add(id);
-  }
-
-  // Canais religiosos são carregados do catálogo JSON versionado no repositório.
-  const religiososCategoryId = religiosos.category.id;
-  const religiososCategoryIndex = categories.findIndex((item) => item.id === religiososCategoryId);
-  if (religiososCategoryIndex >= 0) {
-    categories[religiososCategoryIndex] = { id: religiososCategoryId, name: religiosos.category.name };
-  } else {
-    categories.push({ id: religiososCategoryId, name: religiosos.category.name });
-  }
-  for (const item of religiosos.channels) {
-    const id = `religiosos-${item.stream_id}`;
-    if (existingIds.has(id)) continue;
-    channels.push({
-      id,
-      streamId: String(item.stream_id),
-      name: item.name,
-      image: item.stream_icon || undefined,
-      preview: item.stream_icon || undefined,
-      url: item.direct_source || undefined,
-      categories: [religiososCategoryId],
-      provider: "bugoumods",
-      providerUrl: item.direct_source || undefined,
-    });
-    existingIds.add(id);
   }
 
   for (const result of categoryResults) {
