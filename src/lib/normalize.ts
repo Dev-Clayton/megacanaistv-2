@@ -28,7 +28,8 @@ export function normalizeChannels(raw: unknown): ChannelsData {
   const seen = new Set<string>();
   for (const c of Array.isArray(raw.channels) ? raw.channels : []) {
     if (!isObj(c)) continue;
-    const id = str(String(c.id ?? ""));
+    const streamId = str(String(c.stream_id ?? c.streamId ?? ""));
+    const id = str(String(c.id ?? streamId ?? ""));
     const name = str(c.name) ?? id;
     if (!id || !name || seen.has(id)) continue;
     seen.add(id);
@@ -37,6 +38,7 @@ export function normalizeChannels(raw: unknown): ChannelsData {
       : [];
     channels.push({
       id,
+      streamId,
       name,
       image: str(c.image),
       preview: str(c.preview),
@@ -166,6 +168,7 @@ export function normalizeGloboRegionais(raw: unknown, categoryId = GLOBO_REGIONA
     seen.add(id);
     channels.push({
       id: `${idNamespace}-${id}`,
+      streamId: id,
       name,
       image,
       preview: image,
