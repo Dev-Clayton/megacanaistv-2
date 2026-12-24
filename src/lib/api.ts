@@ -57,12 +57,16 @@ async function getJson(urls: string[]): Promise<unknown> {
 }
 
 const BUGOUMODS_CATEGORIES = [
-  { id: 5200, name: "24h Desenhos" },
+  {
+    id: 5200,
+    name: "24h Desenhos",
+    endpoint: "https://embed.bugoumods.com/?api=1&t=vod&c=all",
+  },
 ] as const;
 
 async function loadAllChannels() {
   // Dispara todas as fontes ao mesmo tempo: o tempo total deixa de somar
-  // a espera da API base + Globo + três categorias 24h.
+  // a espera da API base + Globo + categoria 24h.
   const [baseResult, regionalResult, ...categoryResults] = await Promise.all([
     getJson([`${BASE}/getcanais.json`, `${BASE}/channels`]),
     getJson(["https://embed.bugoumods.com/?api=1&t=live&c=491,492"])
@@ -73,12 +77,7 @@ async function loadAllChannels() {
       }),
     ...BUGOUMODS_CATEGORIES.map(async (category) => {
       try {
-        const endpoint = new URL("https://embed.bugoumods.com/index.php");
-        endpoint.searchParams.set("ajax", "1");
-        endpoint.searchParams.set("type", "live_streams");
-        endpoint.searchParams.set("cat", String(category.id));
-        endpoint.searchParams.set("_t", String(Date.now()));
-        const raw = await getJson([endpoint.toString()]);
+        const raw = await getJson([category.endpoint]);
         return { category, channels: normalizeGloboRegionais(raw, category.id, `bugoumods-${category.id}`) };
       } catch (error) {
         console.warn(`[Mega Canais] API ${category.name} indisponível:`, error);
