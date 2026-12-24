@@ -126,7 +126,8 @@ export function Player({ src, title, onPrev, onNext, mode = "live", sandboxPopup
             sandbox={sandboxPopups ? "allow-scripts allow-same-origin allow-forms allow-presentation" : undefined}
             allowFullScreen
             referrerPolicy="no-referrer"
-          />        ) : (
+          />
+        ) : (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center">
             <TvMinimal className="size-10 text-muted-foreground" />
             <p className="font-semibold">Transmissão indisponível</p>
